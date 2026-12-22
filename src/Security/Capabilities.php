@@ -2,20 +2,20 @@
 /**
  * Custom capabilities (D-13).
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Security;
+namespace WhyviruProfitLedger\Security;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Capabilities {
 
-	const VIEW     = 'marginly_view_reports';
-	const EXPORT   = 'marginly_export_reports';
-	const COSTS    = 'marginly_manage_costs';
-	const EXPENSES = 'marginly_manage_expenses';
-	const SETTINGS = 'marginly_manage_settings';
+	const VIEW     = 'wvpl_view_reports';
+	const EXPORT   = 'wvpl_export_reports';
+	const COSTS    = 'wvpl_manage_costs';
+	const EXPENSES = 'wvpl_manage_expenses';
+	const SETTINGS = 'wvpl_manage_settings';
 
 	public static function add(): void {
 		$all = array( self::VIEW, self::EXPORT, self::COSTS, self::EXPENSES, self::SETTINGS );

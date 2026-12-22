@@ -2,21 +2,21 @@
 /**
  * Historical import / rebuild: resumable, idempotent batches on Action Scheduler.
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Jobs;
+namespace WhyviruProfitLedger\Jobs;
 
-use Marginly\Orders\Snapshotter;
+use WhyviruProfitLedger\Orders\Snapshotter;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Jobs {
 
-	const STATE = 'marginly_import_state';
+	const STATE = 'wvpl_import_state';
 
 	public static function register(): void {
-		add_action( 'marginly_import_batch', array( __CLASS__, 'scheduled_batch' ) );
+		add_action( 'wvpl_import_batch', array( __CLASS__, 'scheduled_batch' ) );
 	}
 
 	public static function state(): array {
@@ -64,13 +64,13 @@ final class Jobs {
 			false
 		);
 		if ( function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( 'marginly_import_batch', array(), 'marginly', true );
+			as_enqueue_async_action( 'wvpl_import_batch', array(), 'wvpl', true );
 		}
 	}
 
 	public static function scheduled_batch(): void {
 		if ( self::run_batch() && function_exists( 'as_enqueue_async_action' ) ) {
-			as_enqueue_async_action( 'marginly_import_batch', array(), 'marginly', true );
+			as_enqueue_async_action( 'wvpl_import_batch', array(), 'wvpl', true );
 		}
 	}
 
@@ -82,11 +82,11 @@ final class Jobs {
 		if ( 'running' !== $s['status'] ) {
 			return false;
 		}
-		if ( ! add_option( 'marginly_import_lock', time(), '', false ) ) {
-			if ( time() - (int) get_option( 'marginly_import_lock' ) < 300 ) {
+		if ( ! add_option( 'wvpl_import_lock', time(), '', false ) ) {
+			if ( time() - (int) get_option( 'wvpl_import_lock' ) < 300 ) {
 				return true; // Another batch is running.
 			}
-			update_option( 'marginly_import_lock', time(), false );
+			update_option( 'wvpl_import_lock', time(), false );
 		}
 		try {
 			$ids = wc_get_orders(
@@ -107,7 +107,7 @@ final class Jobs {
 					}
 				} catch ( \Throwable $e ) {
 					$s['errors']++;
-					wc_get_logger()->error( 'Sync failed for order ' . (int) $id . ': ' . $e->getMessage(), array( 'source' => 'marginly-profit-analytics' ) );
+					wc_get_logger()->error( 'Sync failed for order ' . (int) $id . ': ' . $e->getMessage(), array( 'source' => 'whyviru-profit-ledger' ) );
 				}
 				$s['processed']++;
 			}
@@ -122,7 +122,7 @@ final class Jobs {
 			update_option( self::STATE, $s, false );
 			return 'running' === $s['status'];
 		} finally {
-			delete_option( 'marginly_import_lock' );
+			delete_option( 'wvpl_import_lock' );
 		}
 	}
 }

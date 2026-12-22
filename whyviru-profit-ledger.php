@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Marginly – Profit Analytics for WooCommerce
+ * Plugin Name:       Whyviru Profit Ledger for WooCommerce
  * Description:       Profit analytics for WooCommerce: product costs, refunds, payment fees, shipping costs, expenses and profit reports.
  * Version:           1.0.0
  * Requires at least: 7.1
@@ -9,35 +9,35 @@
  * Author:            Virendra Yadav
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       marginly-profit-analytics
+ * Text Domain:       whyviru-profit-ledger
  * WC requires at least: 11.3
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'MARGINLY_VERSION', '1.0.0' );
-define( 'MARGINLY_DB_VERSION', 1 );
-define( 'MARGINLY_CALC_VERSION', 1 );
-define( 'MARGINLY_FILE', __FILE__ );
-define( 'MARGINLY_PATH', plugin_dir_path( __FILE__ ) );
-define( 'MARGINLY_URL', plugin_dir_url( __FILE__ ) );
+define( 'WVPL_VERSION', '1.0.0' );
+define( 'WVPL_DB_VERSION', 1 );
+define( 'WVPL_CALC_VERSION', 1 );
+define( 'WVPL_FILE', __FILE__ );
+define( 'WVPL_PATH', plugin_dir_path( __FILE__ ) );
+define( 'WVPL_URL', plugin_dir_url( __FILE__ ) );
 
 spl_autoload_register(
 	static function ( $class ) {
-		if ( 0 !== strpos( $class, 'Marginly\\' ) ) {
+		if ( 0 !== strpos( $class, 'WhyviruProfitLedger\\' ) ) {
 			return;
 		}
-		$file = MARGINLY_PATH . 'src/' . str_replace( '\\', '/', substr( $class, strlen( 'Marginly\\' ) ) ) . '.php';
+		$file = WVPL_PATH . 'src/' . str_replace( '\\', '/', substr( $class, strlen( 'WhyviruProfitLedger\\' ) ) ) . '.php';
 		if ( is_readable( $file ) ) {
 			require_once $file;
 		}
 	}
 );
 
-register_activation_hook( __FILE__, array( 'Marginly\\Database\\Schema', 'activate' ) );
-register_deactivation_hook( __FILE__, array( 'Marginly\\Plugin', 'deactivate' ) );
+register_activation_hook( __FILE__, array( 'WhyviruProfitLedger\\Database\\Schema', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'WhyviruProfitLedger\\Plugin', 'deactivate' ) );
 
 // Compatibility declarations live in the main file so they also run under WP-CLI.
 // NOTE: per the architecture, these will be confirmed only after the Phase 6 test matrix; declared here for local testing.
@@ -51,4 +51,4 @@ add_action(
 	}
 );
 
-add_action( 'plugins_loaded', array( 'Marginly\\Plugin', 'boot' ), 20 );
+add_action( 'plugins_loaded', array( 'WhyviruProfitLedger\\Plugin', 'boot' ), 20 );

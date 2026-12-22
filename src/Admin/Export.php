@@ -2,16 +2,16 @@
 /**
  * CSV exports: same ReportService as the screens, formula-safe, capability + nonce protected.
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Admin;
+namespace WhyviruProfitLedger\Admin;
 
-use Marginly\Expenses\ExpenseRepository;
-use Marginly\Finance\Decimal;
-use Marginly\Reports\ReportService;
-use Marginly\Security\Capabilities as Caps;
-use Marginly\Security\CsvEscaper as Csv;
+use WhyviruProfitLedger\Expenses\ExpenseRepository;
+use WhyviruProfitLedger\Finance\Decimal;
+use WhyviruProfitLedger\Reports\ReportService;
+use WhyviruProfitLedger\Security\Capabilities as Caps;
+use WhyviruProfitLedger\Security\CsvEscaper as Csv;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,9 +26,9 @@ final class Export {
 	}
 
 	public static function handle(): void {
-		check_admin_referer( 'marginly_export' );
+		check_admin_referer( 'wvpl_export' );
 		if ( ! current_user_can( Caps::EXPORT ) ) {
-			wp_die( esc_html__( 'You do not have permission to export reports.', 'marginly-profit-analytics' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to export reports.', 'whyviru-profit-ledger' ), 403 );
 		}
 		$report = isset( $_GET['report'] ) ? sanitize_key( $_GET['report'] ) : '';
 		$f      = View::filters();

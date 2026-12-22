@@ -1,12 +1,12 @@
 # Decisions requiring approval
 
-Status: owner asked to proceed with all recommendations (2026-12-16). D-01 resolved as Marginly; the rest are implemented as recommended unless noted. Each item lists the recommendation first. Reply with the ID and "approve", or the alternative you prefer.
+Status: owner asked to proceed with all recommendations (2026-12-16). D-01 resolved as Whyviru Profit Ledger; the rest are implemented as recommended unless noted. Each item lists the recommendation first. Reply with the ID and "approve", or the alternative you prefer.
 
 ---
 
 ## D-01: Product name and slug ✅ RESOLVED 2026-12-16
 
-**Decision:** "Marginly – Profit Analytics for WooCommerce", slug `marginly-profit-analytics`, namespace `Marginly`, prefix `marginly_`. Plugin Check confirmed the old name was rejected (restricted term "woo").
+**Decision:** "Whyviru Profit Ledger for WooCommerce", slug `whyviru-profit-ledger`, namespace `Whyviru Profit Ledger`, prefix `wvpl_`. Plugin Check confirmed the old name was rejected (restricted term "woo").
 
 ### Original analysis
 
@@ -22,7 +22,7 @@ Status: owner asked to proceed with all recommendations (2026-12-16). D-01 resol
 - Slug: `<name>` or `<name>-profit-analytics` (no "woo", no "woocommerce" at the start)
 - Text domain = slug; namespace and prefix derived from the name.
 
-Candidate names to check for availability (WordPress.org, trademark search, domain): *Marginly*, *Profitlens*, *Netwise*, *Ledgerline*, *Grossline*. I could not query WordPress.org slug availability from this workspace, so availability is unverified.
+Candidate names to check for availability (WordPress.org, trademark search, domain): *Whyviru Profit Ledger*, *Profitlens*, *Netwise*, *Ledgerline*, *Grossline*. I could not query WordPress.org slug availability from this workspace, so availability is unverified.
 
 **Needs from you:** the final name and slug. Everything else is written so the rename is one find-and-replace.
 
@@ -38,7 +38,7 @@ Alternative: WP 7.0+ / WC 10.3+ / PHP 7.4+: wider reach but a much larger test m
 
 **Recommendation:**
 1. If WooCommerce native COGS is enabled (feature id `cost_of_goods_sold`), it is the **primary** cost source. We read `WC_Product::get_cogs_effective_value()` for products and `WC_Order_Item::get_cogs_value()` for order items (WooCommerce stores the item cost at order time).
-2. If native COGS is disabled, our own cost field (product meta `_marginly_cost`, written through CRUD) is primary.
+2. If native COGS is disabled, our own cost field (product meta `_wvpl_cost`, written through CRUD) is primary.
 3. Third-party COGS plugins: **read-only** adapters (opt-in per source in settings). We never write to their meta.
 4. Writing our edits *into* native COGS happens only if the merchant enables "Use WooCommerce Cost of Goods as the storage for costs I edit here".
 
@@ -84,7 +84,7 @@ Alternative: exclude incomplete orders from profit by default.
 
 ## D-11: Monetary arithmetic implementation
 
-**Recommendation:** use `brick/math` (MIT, GPL-compatible) `BigDecimal` inside a thin `Decimal` wrapper, prefixed with Strauss into `Marginly\Vendor\` to avoid conflicts with other plugins. Internal scale: 6 decimals. It works without bcmath/GMP (pure-PHP fallback).
+**Recommendation:** use `brick/math` (MIT, GPL-compatible) `BigDecimal` inside a thin `Decimal` wrapper, prefixed with Strauss into `WhyviruProfitLedger\Vendor\` to avoid conflicts with other plugins. Internal scale: 6 decimals. It works without bcmath/GMP (pure-PHP fallback).
 
 Alternative: own integer "micro-unit" implementation (no dependency, but we own overflow and division edge cases).
 
@@ -94,7 +94,7 @@ Alternative: own integer "micro-unit" implementation (no dependency, but we own 
 
 ## D-13: Default permissions
 
-**Recommendation:** new capabilities `marginly_view_reports`, `marginly_export_reports`, `marginly_manage_costs`, `marginly_manage_expenses`, `marginly_manage_settings`.
+**Recommendation:** new capabilities `wvpl_view_reports`, `wvpl_export_reports`, `wvpl_manage_costs`, `wvpl_manage_expenses`, `wvpl_manage_settings`.
 - Administrator: all.
 - Shop manager: view, export, manage costs, manage expenses, but **not** settings.
 - No other role by default. Settings → Permissions lets an administrator grant/revoke per role.
@@ -105,7 +105,7 @@ Alternative: own integer "micro-unit" implementation (no dependency, but we own 
 
 ## D-15: Data on uninstall
 
-**Recommendation:** keep all data by default. "Delete all Marginly data when the plugin is deleted" is off by default, requires typing a confirmation word to enable, and removes only plugin-owned tables, options, product/order meta with the `_marginly_` prefix, scheduled actions in group `marginly`, and export files.
+**Recommendation:** keep all data by default. "Delete all Whyviru Profit Ledger data when the plugin is deleted" is off by default, requires typing a confirmation word to enable, and removes only plugin-owned tables, options, product/order meta with the `_wvpl_` prefix, scheduled actions in group `wvpl`, and export files.
 
 ## D-16: Performance testing environment
 

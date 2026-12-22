@@ -2,10 +2,10 @@
 /**
  * Order lifecycle hooks: only enqueue unique background jobs (no work at checkout).
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Orders;
+namespace WhyviruProfitLedger\Orders;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -21,7 +21,7 @@ final class SyncListener {
 		add_action( 'woocommerce_untrash_order', array( __CLASS__, 'enqueue' ), 20, 1 );
 		add_action( 'woocommerce_delete_order', array( __CLASS__, 'deleted' ), 20, 1 );
 		add_action( 'before_delete_post', array( __CLASS__, 'legacy_delete' ), 20, 1 );
-		add_action( 'marginly_sync_order', array( __CLASS__, 'handle' ), 10, 1 );
+		add_action( 'wvpl_sync_order', array( __CLASS__, 'handle' ), 10, 1 );
 	}
 
 	public static function enqueue( $order_id ): void {
@@ -29,7 +29,7 @@ final class SyncListener {
 		if ( ! $order_id || ! function_exists( 'as_enqueue_async_action' ) ) {
 			return;
 		}
-		as_enqueue_async_action( 'marginly_sync_order', array( $order_id ), 'marginly', true );
+		as_enqueue_async_action( 'wvpl_sync_order', array( $order_id ), 'wvpl', true );
 	}
 
 	public static function refund_deleted( $refund_id, $order_id ): void {
@@ -49,10 +49,10 @@ final class SyncListener {
 	public static function handle( $order_id ): void {
 		global $wpdb;
 		$order_id = absint( $order_id );
-		$lock     = 'marginly_order_' . $order_id;
+		$lock     = 'wvpl_order_' . $order_id;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		if ( ! $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) {
-			as_schedule_single_action( time() + 30, 'marginly_sync_order', array( $order_id ), 'marginly', true );
+			as_schedule_single_action( time() + 30, 'wvpl_sync_order', array( $order_id ), 'wvpl', true );
 			return;
 		}
 		try {

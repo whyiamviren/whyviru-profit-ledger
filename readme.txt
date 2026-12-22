@@ -1,4 +1,4 @@
-=== Marginly – Profit Analytics for WooCommerce ===
+=== Whyviru Profit Ledger for WooCommerce ===
 Contributors: whyviru
 Tags: profit, cost of goods, cogs, woocommerce reports, margin
 Requires at least: 7.1
@@ -43,7 +43,7 @@ This plugin does not send any data to external services, does not load files fro
 
 = Third-party library =
 
-The charts use [Chart.js](https://www.chartjs.org/) 4.4.7 (MIT licence), bundled in `assets/vendor/chart.umd.js`. Its unminified source is available at [github.com/chartjs/Chart.js](https://github.com/chartjs/Chart.js/tree/v4.4.7).
+The charts use [Chart.js](https://www.chartjs.org/) 4.6.3 (MIT licence), bundled in `assets/vendor/chart.umd.js`. Its unminified source is available at [github.com/chartjs/Chart.js](https://github.com/chartjs/Chart.js/tree/v4.6.3).
 
 == Installation ==
 

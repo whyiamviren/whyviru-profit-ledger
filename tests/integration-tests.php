@@ -3,21 +3,21 @@
  * Integration tests against a real WordPress + WooCommerce install (dev only, excluded from release ZIP).
  * Creates isolated products/orders dated March 2025, asserts exact figures, then deletes them.
  *
- * Usage: require after wp-load.php, call marginly_integration_tests(): array of [name, pass, detail].
+ * Usage: require after wp-load.php, call wvpl_integration_tests(): array of [name, pass, detail].
  */
 
 defined( 'ABSPATH' ) || exit;
 
-use Marginly\Costs\CostService;
-use Marginly\Database\Schema;
-use Marginly\Expenses\ExpenseRepository;
-use Marginly\Orders\Snapshotter;
-use Marginly\Orders\SyncListener;
-use Marginly\Reports\ReportService;
-use Marginly\Security\CsvEscaper;
-use Marginly\Finance\Decimal;
+use WhyviruProfitLedger\Costs\CostService;
+use WhyviruProfitLedger\Database\Schema;
+use WhyviruProfitLedger\Expenses\ExpenseRepository;
+use WhyviruProfitLedger\Orders\Snapshotter;
+use WhyviruProfitLedger\Orders\SyncListener;
+use WhyviruProfitLedger\Reports\ReportService;
+use WhyviruProfitLedger\Security\CsvEscaper;
+use WhyviruProfitLedger\Finance\Decimal;
 
-function marginly_integration_tests(): array {
+function wvpl_integration_tests(): array {
 	global $wpdb;
 	$R = array();
 	$ok = static function ( string $name, bool $pass, string $detail = '' ) use ( &$R ) {
@@ -31,15 +31,15 @@ function marginly_integration_tests(): array {
 	wp_set_current_user( 1 );
 
 	$created = array( 'orders' => array(), 'products' => array(), 'coupons' => array() );
-	$settings_backup = get_option( 'marginly_settings' );
+	$settings_backup = get_option( 'wvpl_settings' );
 
 	try {
 		// ---------------------------------------------------------- Setup.
-		$s = get_option( 'marginly_settings', array() );
-		$s['gateway_fee_rules']['marginlytest'] = array( 'fixed' => '0.30', 'rate' => '2.9', 'base' => 'incl', 'refund' => 'none' );
+		$s = get_option( 'wvpl_settings', array() );
+		$s['gateway_fee_rules']['wvpltest'] = array( 'fixed' => '0.30', 'rate' => '2.9', 'base' => 'incl', 'refund' => 'none' );
 		$s['cogs_reversal_mode'] = 'restocked';
 		$s['eligible_statuses']  = array( 'processing', 'completed' );
-		update_option( 'marginly_settings', $s, false );
+		update_option( 'wvpl_settings', $s, false );
 
 		$from = '2024-01-01 00:00:00';
 		$mk   = static function ( string $sku, string $price, ?string $cost ) use ( &$created, $from ) {
@@ -61,14 +61,14 @@ function marginly_integration_tests(): array {
 			$created['products'][] = $p->get_id();
 			return $p;
 		};
-		$A = $mk( 'MARGINLYT-A', '50', '20' );
-		$B = $mk( 'MARGINLYT-B', '30', '12' );
-		$C = $mk( 'MARGINLYT-C', '30', null );
-		$D = $mk( 'MARGINLYT-D', '30', '0' );
+		$A = $mk( 'WVPLT-A', '50', '20' );
+		$B = $mk( 'WVPLT-B', '30', '12' );
+		$C = $mk( 'WVPLT-C', '30', null );
+		$D = $mk( 'WVPLT-D', '30', '0' );
 
-		if ( ! wc_get_coupon_id_by_code( 'marginlytest10' ) ) {
+		if ( ! wc_get_coupon_id_by_code( 'wvpltest10' ) ) {
 			$c = new WC_Coupon();
-			$c->set_code( 'marginlytest10' );
+			$c->set_code( 'wvpltest10' );
 			$c->set_discount_type( 'percent' );
 			$c->set_amount( '10' );
 			$c->save();
@@ -77,7 +77,7 @@ function marginly_integration_tests(): array {
 
 		$order = static function ( array $lines, array $o = array() ) use ( &$created ) {
 			$order = wc_create_order( array( 'created_via' => 'admin' ) );
-			$addr  = array( 'first_name' => 'Test', 'last_name' => 'Buyer', 'email' => 'marginlytest@example.test', 'country' => 'IN', 'state' => 'UP', 'city' => 'Lucknow', 'postcode' => '226001', 'address_1' => '1 Test Rd' );
+			$addr  = array( 'first_name' => 'Test', 'last_name' => 'Buyer', 'email' => 'wvpltest@example.test', 'country' => 'IN', 'state' => 'UP', 'city' => 'Lucknow', 'postcode' => '226001', 'address_1' => '1 Test Rd' );
 			$order->set_address( $addr, 'billing' );
 			$order->set_address( $addr, 'shipping' );
 			if ( isset( $o['currency'] ) ) {
@@ -101,9 +101,9 @@ function marginly_integration_tests(): array {
 			$order->add_item( $ship );
 			$order->calculate_totals( true );
 			if ( ! empty( $o['coupon'] ) ) {
-				$order->apply_coupon( 'marginlytest10' );
+				$order->apply_coupon( 'wvpltest10' );
 			}
-			$order->set_payment_method( 'marginlytest' );
+			$order->set_payment_method( 'wvpltest' );
 			$order->set_payment_method_title( 'Test gateway' );
 			$paid = $o['paid'] ?? strtotime( '2025-03-15 10:00:00 UTC' );
 			$order->set_date_created( $paid - 60 );
@@ -113,7 +113,7 @@ function marginly_integration_tests(): array {
 			}
 			$order->set_status( $o['status'] ?? 'completed' );
 			$order->save();
-			$order->update_meta_data( '_marginly_test', 1 );
+			$order->update_meta_data( '_wvpl_test', 1 );
 			$order->save();
 			$created['orders'][] = $order->get_id();
 			return wc_get_order( $order->get_id() );
@@ -175,11 +175,11 @@ function marginly_integration_tests(): array {
 		Snapshotter::sync( $o1->get_id(), true );
 		$items_after = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . Schema::table( 'order_item_snapshots' ) . ' WHERE order_id = %d', $o1->get_id() ) ); // phpcs:ignore
 		$eq( 'Idempotent: forced re-sync creates no duplicate rows', $items_after, (string) $items_before );
-		as_unschedule_all_actions( 'marginly_sync_order', array( $o1->get_id() ), 'marginly' );
+		as_unschedule_all_actions( 'wvpl_sync_order', array( $o1->get_id() ), 'wvpl' );
 		SyncListener::enqueue( $o1->get_id() );
 		SyncListener::enqueue( $o1->get_id() );
 		SyncListener::enqueue( $o1->get_id() );
-		$eq( 'Duplicate jobs: 3 enqueues create 1 pending job', count( as_get_scheduled_actions( array( 'hook' => 'marginly_sync_order', 'args' => array( $o1->get_id() ), 'status' => ActionScheduler_Store::STATUS_PENDING ), 'ids' ) ), '1' );
+		$eq( 'Duplicate jobs: 3 enqueues create 1 pending job', count( as_get_scheduled_actions( array( 'hook' => 'wvpl_sync_order', 'args' => array( $o1->get_id() ), 'status' => ActionScheduler_Store::STATUS_PENDING ), 'ids' ) ), '1' );
 		SyncListener::handle( $o1->get_id() );
 
 		// Historical cost snapshot: change A's cost now; the March 2025 order keeps 20.
@@ -189,16 +189,16 @@ function marginly_integration_tests(): array {
 		$eq( 'Cost history has 2 rows for product A', count( CostService::history( $A->get_id() ) ), '2' );
 
 		// Fee rule change does not alter captured fee.
-		$s2 = get_option( 'marginly_settings' );
-		$s2['gateway_fee_rules']['marginlytest']['rate'] = '5';
-		update_option( 'marginly_settings', $s2, false );
+		$s2 = get_option( 'wvpl_settings' );
+		$s2['gateway_fee_rules']['wvpltest']['rate'] = '5';
+		update_option( 'wvpl_settings', $s2, false );
 		$x = $snap( $o1->get_id() );
 		$eq( 'Fee rule change keeps the fee captured earlier', $x['m']['gateway_fees'], '4.645940' );
 		$x2 = Snapshotter::sync( $o1->get_id(), true, true );
 		$x  = $snap( $o1->get_id() );
 		$ok( 'Re-apply rules uses the new rule (5% + 0.30)', '7.793000' === (string) $x['m']['gateway_fees'] || 0 === Decimal::of( '7.7930' )->cmp( $x['m']['gateway_fees'] ), 'got ' . $x['m']['gateway_fees'] );
-		$s2['gateway_fee_rules']['marginlytest']['rate'] = '2.9';
-		update_option( 'marginly_settings', $s2, false );
+		$s2['gateway_fee_rules']['wvpltest']['rate'] = '2.9';
+		update_option( 'wvpl_settings', $s2, false );
 		Snapshotter::sync( $o1->get_id(), true, true );
 
 		// ---------------------------------------------------------- F3 partial refund restocked.
@@ -301,11 +301,11 @@ function marginly_integration_tests(): array {
 			$cats[ $c['slug'] ] = (int) $c['id'];
 		}
 		$e1 = ExpenseRepository::create( array( 'title' => 'Courier invoice', 'category_id' => $cats['shipping'], 'amount' => '100', 'currency' => 'INR', 'expense_date' => '2025-03-20' ) );
-		$eq( 'Shipping business expense blocked without confirmation', is_wp_error( $e1 ) ? $e1->get_error_code() : 'created', 'marginly_expense_overlap' );
+		$eq( 'Shipping business expense blocked without confirmation', is_wp_error( $e1 ) ? $e1->get_error_code() : 'created', 'wvpl_expense_overlap' );
 		$e2 = ExpenseRepository::create( array( 'title' => 'Courier invoice', 'category_id' => $cats['shipping'], 'amount' => '100', 'currency' => 'INR', 'expense_date' => '2025-03-20', 'confirmed' => 1 ) );
 		$ok( 'Shipping business expense allowed with confirmation', is_int( $e2 ) );
 		$e3 = ExpenseRepository::create( array( 'title' => 'Bad', 'category_id' => $cats['rent'], 'amount' => '-5', 'currency' => 'INR', 'expense_date' => '2025-03-20' ) );
-		$eq( 'Negative expense rejected', is_wp_error( $e3 ) ? $e3->get_error_code() : 'created', 'marginly_amount' );
+		$eq( 'Negative expense rejected', is_wp_error( $e3 ) ? $e3->get_error_code() : 'created', 'wvpl_amount' );
 		$s_exp = ReportService::summary( '2025-03-01', '2025-03-31', 'INR', array( 'refund_mode' => 'order' ) );
 		$eq( 'Confirmed variable expense reduces contribution', $s_exp['variable_business_expenses'], '100.000000' );
 		// Performance chart: daily net profit (with business expenses) adds up to the period figure.
@@ -330,7 +330,7 @@ function marginly_integration_tests(): array {
 		$eq( 'Cost input "abc" rejected', is_wp_error( CostService::parse_input( 'abc' ) ) ? 'error' : 'ok', 'error' );
 
 		// Permissions.
-		$caps = array( 'marginly_view_reports', 'marginly_export_reports', 'marginly_manage_costs', 'marginly_manage_expenses', 'marginly_manage_settings' );
+		$caps = array( 'wvpl_view_reports', 'wvpl_export_reports', 'wvpl_manage_costs', 'wvpl_manage_expenses', 'wvpl_manage_settings' );
 		$has  = static function ( string $role ) use ( $caps ) {
 			$r = get_role( $role );
 			return implode( ',', array_map( static fn( $c ) => $r && $r->has_cap( $c ) ? '1' : '0', $caps ) );
@@ -345,17 +345,17 @@ function marginly_integration_tests(): array {
 		$req  = new WP_REST_Request( 'GET', '/wc/v3/products/' . $A->get_id() );
 		$res  = rest_do_request( $req );
 		$json = wp_json_encode( rest_get_server()->response_to_data( $res, false ) );
-		$ok( 'wc/v3 product response has no cost meta', $res->get_status() === 200 && false === strpos( $json, '_marginly' ), 'status ' . $res->get_status() );
+		$ok( 'wc/v3 product response has no cost meta', $res->get_status() === 200 && false === strpos( $json, '_wvpl' ), 'status ' . $res->get_status() );
 		$req  = new WP_REST_Request( 'GET', '/wc/v3/orders/' . $o1->get_id() );
 		$res  = rest_do_request( $req );
 		$json = wp_json_encode( rest_get_server()->response_to_data( $res, false ) );
-		$ok( 'wc/v3 order response has no profit meta', $res->get_status() === 200 && false === strpos( $json, '_marginly' ), 'status ' . $res->get_status() );
+		$ok( 'wc/v3 order response has no profit meta', $res->get_status() === 200 && false === strpos( $json, '_wvpl' ), 'status ' . $res->get_status() );
 		wp_set_current_user( 0 );
 		$req  = new WP_REST_Request( 'GET', '/wc/store/v1/products/' . $A->get_id() );
 		$res  = rest_do_request( $req );
 		$json = wp_json_encode( rest_get_server()->response_to_data( $res, false ) );
-		$ok( 'Store API product (public) has no cost data', $res->get_status() === 200 && false === strpos( $json, '_marginly' ) && false === strpos( $json, '25.000000' ), 'status ' . $res->get_status() );
-		$ok( 'Logged-out user cannot view reports', ! current_user_can( 'marginly_view_reports' ) );
+		$ok( 'Store API product (public) has no cost data', $res->get_status() === 200 && false === strpos( $json, '_wvpl' ) && false === strpos( $json, '25.000000' ), 'status ' . $res->get_status() );
+		$ok( 'Logged-out user cannot view reports', ! current_user_can( 'wvpl_view_reports' ) );
 		wp_set_current_user( 1 );
 		$page = wp_remote_get( get_permalink( $A->get_id() ), array( 'timeout' => 20, 'sslverify' => false ) );
 		if ( is_wp_error( $page ) ) {
@@ -363,7 +363,7 @@ function marginly_integration_tests(): array {
 		} else {
 			$body = wp_remote_retrieve_body( $page );
 			$leak = array();
-			foreach ( array( '_marginly_', 'marginly-cost', 'marginly_cost', '25.000000' ) as $needle ) {
+			foreach ( array( '_wvpl_', 'wvpl-cost', 'wvpl_cost', '25.000000' ) as $needle ) {
 				if ( false !== strpos( $body, $needle ) ) {
 					$leak[] = $needle;
 				}
@@ -410,7 +410,7 @@ function marginly_integration_tests(): array {
 			wp_delete_post( $id, true );
 		}
 		$wpdb->query( 'DELETE FROM ' . Schema::table( 'expenses' ) . " WHERE title IN ('Courier invoice','Bad') AND expense_date = '2025-03-20'" ); // phpcs:ignore
-		update_option( 'marginly_settings', $settings_backup, false );
+		update_option( 'wvpl_settings', $settings_backup, false );
 	}
 	return $R;
 }

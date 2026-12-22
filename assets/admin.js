@@ -1,10 +1,10 @@
-/* Marginly admin charts. No external requests. */
+/* Whyviru Profit Ledger admin charts. No external requests. */
 ( function () {
 	'use strict';
 	function toggleCustom() {
-		document.querySelectorAll( '.marginly-toolbar' ).forEach( function ( form ) {
-			var sel = form.querySelector( '.marginly-range' );
-			var custom = form.querySelector( '.marginly-custom' );
+		document.querySelectorAll( '.wvpl-toolbar' ).forEach( function ( form ) {
+			var sel = form.querySelector( '.wvpl-range' );
+			var custom = form.querySelector( '.wvpl-custom' );
 			if ( ! sel || ! custom ) {
 				return;
 			}
@@ -66,15 +66,15 @@
 	}
 
 	function performance( C ) {
-		var d = window.marginlyDashboard;
-		var el = document.getElementById( 'marginly-perf' );
+		var d = window.wvplDashboard;
+		var el = document.getElementById( 'wvpl-perf' );
 		if ( ! d || ! el ) {
 			return;
 		}
 		var fmt = money( d );
 		var compact = money( d, { notation: 'compact', maximumFractionDigits: 1 } );
 		var pct = function ( v ) { return v === null ? '' : Math.round( v ) + '%'; };
-		var sel = document.getElementById( 'marginly-gran' );
+		var sel = document.getElementById( 'wvpl-gran' );
 		var dateFmt = function ( key, gran ) {
 			try {
 				if ( gran === 'month' ) {
@@ -165,15 +165,15 @@
 	}
 
 	function donut( C ) {
-		var slices = window.marginlyCostBreakdown;
-		var el = document.getElementById( 'marginly-donut' );
+		var slices = window.wvplCostBreakdown;
+		var el = document.getElementById( 'wvpl-donut' );
 		if ( ! el || ! Array.isArray( slices ) || ! slices.length ) {
 			return;
 		}
-		var d = window.marginlyDashboard || { locale: document.documentElement.lang || 'en', currency: 'USD' };
+		var d = window.wvplDashboard || { locale: document.documentElement.lang || 'en', currency: 'USD' };
 		var fmt = money( d, { maximumFractionDigits: 2 } );
 		var outside = {
-			id: 'marginlyOutsideLabels',
+			id: 'wvplOutsideLabels',
 			afterDatasetsDraw: function ( chart ) {
 				var ctx = chart.ctx;
 				ctx.save();
@@ -225,7 +225,7 @@
 
 	/* Dashboard menus: one open at a time; close on outside click or Escape. */
 	function menus() {
-		var all = document.querySelectorAll( '.marginly-d-menu' );
+		var all = document.querySelectorAll( '.wvpl-d-menu' );
 		if ( ! all.length ) {
 			return;
 		}
@@ -253,13 +253,13 @@
 	}
 
 	function costEditor() {
-		var count = document.querySelector( '.marginly-savebar-count' );
-		var inputs = document.querySelectorAll( '.marginly-cost-input' );
+		var count = document.querySelector( '.wvpl-savebar-count' );
+		var inputs = document.querySelectorAll( '.wvpl-cost-input' );
 		var update = function () {
 			var n = 0;
 			inputs.forEach( function ( el ) {
 				var changed = el.value !== el.dataset.original;
-				el.classList.toggle( 'marginly-changed', changed );
+				el.classList.toggle( 'wvpl-changed', changed );
 				n += changed ? 1 : 0;
 			} );
 			if ( count ) {
@@ -271,7 +271,7 @@
 	}
 
 	function expenseForm() {
-		var form = document.querySelector( '.marginly-expense-form' );
+		var form = document.querySelector( '.wvpl-expense-form' );
 		if ( ! form ) {
 			return;
 		}

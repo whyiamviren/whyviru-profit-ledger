@@ -2,13 +2,13 @@
 /**
  * Tables, activation and migrations (docs/DATABASE.md).
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Database;
+namespace WhyviruProfitLedger\Database;
 
-use Marginly\Security\Capabilities;
-use Marginly\Support\Settings;
+use WhyviruProfitLedger\Security\Capabilities;
+use WhyviruProfitLedger\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -16,31 +16,31 @@ final class Schema {
 
 	public static function table( string $name ): string {
 		global $wpdb;
-		return $wpdb->prefix . 'marginly_' . $name;
+		return $wpdb->prefix . 'wvpl_' . $name;
 	}
 
 	public static function activate(): void {
 		self::create_tables();
 		self::seed_categories();
 		Capabilities::add();
-		if ( false === get_option( 'marginly_settings', false ) ) {
-			add_option( 'marginly_settings', Settings::defaults(), '', false );
+		if ( false === get_option( 'wvpl_settings', false ) ) {
+			add_option( 'wvpl_settings', Settings::defaults(), '', false );
 		}
-		update_option( 'marginly_db_version', MARGINLY_DB_VERSION, false );
-		update_option( 'marginly_needs_import', 1, false );
+		update_option( 'wvpl_db_version', WVPL_DB_VERSION, false );
+		update_option( 'wvpl_needs_import', 1, false );
 	}
 
 	public static function maybe_upgrade(): void {
-		if ( (int) get_option( 'marginly_db_version', 0 ) >= MARGINLY_DB_VERSION ) {
+		if ( (int) get_option( 'wvpl_db_version', 0 ) >= WVPL_DB_VERSION ) {
 			return;
 		}
-		if ( ! add_option( 'marginly_migration_lock', time(), '', false ) ) {
-			if ( time() - (int) get_option( 'marginly_migration_lock' ) < 600 ) {
+		if ( ! add_option( 'wvpl_migration_lock', time(), '', false ) ) {
+			if ( time() - (int) get_option( 'wvpl_migration_lock' ) < 600 ) {
 				return;
 			}
 		}
 		self::activate();
-		delete_option( 'marginly_migration_lock' );
+		delete_option( 'wvpl_migration_lock' );
 	}
 
 	public static function create_tables(): void {
@@ -227,16 +227,16 @@ final class Schema {
 		global $wpdb;
 		$table = self::table( 'expense_categories' );
 		$cats  = array(
-			array( 'advertising', __( 'Advertising', 'marginly-profit-analytics' ), 'variable', 0 ),
-			array( 'shipping', __( 'Shipping', 'marginly-profit-analytics' ), 'variable', 1 ),
-			array( 'packaging', __( 'Packaging', 'marginly-profit-analytics' ), 'variable', 0 ),
-			array( 'payment-gateway', __( 'Payment gateway', 'marginly-profit-analytics' ), 'variable', 1 ),
-			array( 'salaries', __( 'Salaries', 'marginly-profit-analytics' ), 'operational', 0 ),
-			array( 'hosting', __( 'Hosting', 'marginly-profit-analytics' ), 'operational', 0 ),
-			array( 'rent', __( 'Rent', 'marginly-profit-analytics' ), 'operational', 0 ),
-			array( 'software', __( 'Software subscriptions', 'marginly-profit-analytics' ), 'operational', 0 ),
-			array( 'utilities', __( 'Utilities', 'marginly-profit-analytics' ), 'operational', 0 ),
-			array( 'misc', __( 'Miscellaneous', 'marginly-profit-analytics' ), 'operational', 0 ),
+			array( 'advertising', __( 'Advertising', 'whyviru-profit-ledger' ), 'variable', 0 ),
+			array( 'shipping', __( 'Shipping', 'whyviru-profit-ledger' ), 'variable', 1 ),
+			array( 'packaging', __( 'Packaging', 'whyviru-profit-ledger' ), 'variable', 0 ),
+			array( 'payment-gateway', __( 'Payment gateway', 'whyviru-profit-ledger' ), 'variable', 1 ),
+			array( 'salaries', __( 'Salaries', 'whyviru-profit-ledger' ), 'operational', 0 ),
+			array( 'hosting', __( 'Hosting', 'whyviru-profit-ledger' ), 'operational', 0 ),
+			array( 'rent', __( 'Rent', 'whyviru-profit-ledger' ), 'operational', 0 ),
+			array( 'software', __( 'Software subscriptions', 'whyviru-profit-ledger' ), 'operational', 0 ),
+			array( 'utilities', __( 'Utilities', 'whyviru-profit-ledger' ), 'operational', 0 ),
+			array( 'misc', __( 'Miscellaneous', 'whyviru-profit-ledger' ), 'operational', 0 ),
 		);
 		foreach ( $cats as $i => $cat ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery

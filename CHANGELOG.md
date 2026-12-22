@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [1.0.0]: release candidate (2026-12-16)
 
+### Changed
+- Renamed to Whyviru Profit Ledger for WooCommerce (slug `whyviru-profit-ledger`) after the WordPress.org plugin review.
+- Chart.js updated to 4.6.3.
+- Report output is passed through `wp_kses()` with an explicit list of allowed tags.
+
 ### Added
 - Profit dashboard: revenue, net profit, total costs, net margin and orders cards; performance chart (revenue and costs bars, net profit and margin lines; daily, weekly or monthly); cost breakdown donut; profit statement; compare with the previous period or the same period last year.
 - Order, product, missing-cost and expense reports with CSV export (formula-injection safe).
@@ -14,7 +19,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Cost/profit meta stripped from WooCommerce REST responses.
 
 ### Changed
-- Renamed from the working name WooProfitIQ to Marginly (WordPress.org trademark rules).
+- Renamed from the working name WooProfitIQ to Whyviru Profit Ledger (WordPress.org trademark rules).
 - All database queries use prepared statements with %i identifiers.
 - Amount-only refund tax split computed without an intermediate rounded ratio.
 

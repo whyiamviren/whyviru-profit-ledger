@@ -2,10 +2,10 @@
 /**
  * CSV writer with spreadsheet formula-injection protection (SECURITY.md §4).
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Security;
+namespace WhyviruProfitLedger\Security;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -1,41 +1,41 @@
 <?php
 /**
- * Local test-site builder for Marginly (XAMPP). LOCALHOST ONLY. Delete after use.
+ * Local test-site builder for Whyviru Profit Ledger (XAMPP). LOCALHOST ONLY. Delete after use.
  *
- * Open http://localhost/wordpress-test/marginly-setup.php and it runs every step in order:
+ * Open http://localhost/wordpress-test/wvpl-setup.php and it runs every step in order:
  * download WordPress, create DB, install WP, install WooCommerce, configure store,
- * activate Marginly, 100 products (+ costs and cost history), customers, coupons,
+ * activate Whyviru Profit Ledger, 100 products (+ costs and cost history), customers, coupons,
  * ~240 orders over 120 days, refunds, expenses, then analyses everything.
  */
 
 // ---------------------------------------------------------------- Guard.
-$marginly_remote = $_SERVER['REMOTE_ADDR'] ?? '';
-if ( ! in_array( $marginly_remote, array( '127.0.0.1', '::1' ), true ) ) {
+$wvpl_remote = $_SERVER['REMOTE_ADDR'] ?? '';
+if ( ! in_array( $wvpl_remote, array( '127.0.0.1', '::1' ), true ) ) {
 	http_response_code( 403 );
 	exit( 'Local only.' );
 }
 @set_time_limit( 600 );
 @ini_set( 'memory_limit', '512M' );
 
-const MARGINLY_DB_NAME  = 'wordpress_test';
-const MARGINLY_DB_USER  = 'root';
-const MARGINLY_DB_PASS  = '';
-const MARGINLY_DB_HOST  = '127.0.0.1';
-const MARGINLY_SITE_URL = 'http://localhost/wordpress-test';
-const MARGINLY_ORDERS   = 240;
-const MARGINLY_BATCH    = 40;
+const WVPL_DB_NAME  = 'wordpress_test';
+const WVPL_DB_USER  = 'root';
+const WVPL_DB_PASS  = '';
+const WVPL_DB_HOST  = '127.0.0.1';
+const WVPL_SITE_URL = 'http://localhost/wordpress-test';
+const WVPL_ORDERS   = 240;
+const WVPL_BATCH    = 40;
 
 $step = isset( $_GET['step'] ) ? preg_replace( '/[^a-z_]/', '', $_GET['step'] ) : '';
 $b    = isset( $_GET['b'] ) ? (int) $_GET['b'] : 0;
 
 if ( '' === $step ) {
-	marginly_runner_page();
+	wvpl_runner_page();
 	exit;
 }
 
 header( 'Content-Type: application/json' );
 try {
-	$fn = 'marginly_step_' . $step;
+	$fn = 'wvpl_step_' . $step;
 	if ( ! function_exists( $fn ) ) {
 		throw new RuntimeException( 'Unknown step' );
 	}
@@ -49,7 +49,7 @@ exit;
 
 // ---------------------------------------------------------------- Helpers.
 
-function marginly_load_wp(): void {
+function wvpl_load_wp(): void {
 	if ( ! defined( 'ABSPATH' ) ) {
 		require __DIR__ . '/wp-load.php';
 	}
@@ -58,14 +58,14 @@ function marginly_load_wp(): void {
 	wp_set_current_user( 1 );
 }
 
-function marginly_rand_ts( int $days_back_max, int $days_back_min = 0 ): int {
+function wvpl_rand_ts( int $days_back_max, int $days_back_min = 0 ): int {
 	$now = time();
 	return mt_rand( $now - $days_back_max * DAY_IN_SECONDS, $now - $days_back_min * DAY_IN_SECONDS - 3600 );
 }
 
 // ---------------------------------------------------------------- Steps.
 
-function marginly_rrmdir( string $dir ): void {
+function wvpl_rrmdir( string $dir ): void {
 	if ( ! is_dir( $dir ) ) {
 		return;
 	}
@@ -75,7 +75,7 @@ function marginly_rrmdir( string $dir ): void {
 	@rmdir( $dir );
 }
 
-function marginly_curl_to_file( string $url, string $file ): void {
+function wvpl_curl_to_file( string $url, string $file ): void {
 	$fh = fopen( $file, 'w' );
 	$ch = curl_init( $url );
 	curl_setopt_array( $ch, array( CURLOPT_FILE => $fh, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 300, CURLOPT_FAILONERROR => true ) );
@@ -88,17 +88,17 @@ function marginly_curl_to_file( string $url, string $file ): void {
 	}
 }
 
-function marginly_step_download_wp(): string {
+function wvpl_step_download_wp(): string {
 	if ( file_exists( __DIR__ . '/wp-load.php' ) ) {
 		return 'WordPress files already present.';
 	}
-	marginly_rrmdir( __DIR__ . '/_wpx' );
+	wvpl_rrmdir( __DIR__ . '/_wpx' );
 	@unlink( __DIR__ . '/_wordpress.tar.gz' );
 	$zip = __DIR__ . '/_wordpress.zip';
-	marginly_curl_to_file( 'https://wordpress.org/latest.zip', $zip );
+	wvpl_curl_to_file( 'https://wordpress.org/latest.zip', $zip );
 	// PHP's zip extension is not enabled in this XAMPP, so use PclZip (pure PHP, the fallback WordPress itself uses).
 	$pcl = __DIR__ . '/_class-pclzip.php';
-	marginly_curl_to_file( 'https://raw.githubusercontent.com/WordPress/WordPress/master/wp-admin/includes/class-pclzip.php', $pcl );
+	wvpl_curl_to_file( 'https://raw.githubusercontent.com/WordPress/WordPress/master/wp-admin/includes/class-pclzip.php', $pcl );
 	if ( ! defined( 'ABSPATH' ) ) {
 		define( 'ABSPATH', __DIR__ . '/' ); // PclZip file checks ABSPATH-less access only loosely; harmless here.
 	}
@@ -114,17 +114,17 @@ function marginly_step_download_wp(): string {
 			rename( $src . '/' . $entry, __DIR__ . '/' . $entry );
 		}
 	}
-	marginly_rrmdir( __DIR__ . '/_wpx' );
+	wvpl_rrmdir( __DIR__ . '/_wpx' );
 	@unlink( $zip );
 	@unlink( $pcl );
 	include __DIR__ . '/wp-includes/version.php';
 	return 'WordPress ' . $wp_version . ' downloaded and extracted (' . count( $res ) . ' files).';
 }
 
-function marginly_step_config(): string {
+function wvpl_step_config(): string {
 	mysqli_report( MYSQLI_REPORT_STRICT | MYSQLI_REPORT_ERROR );
-	$m = new mysqli( MARGINLY_DB_HOST, MARGINLY_DB_USER, MARGINLY_DB_PASS );
-	$m->query( 'CREATE DATABASE IF NOT EXISTS `' . MARGINLY_DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' );
+	$m = new mysqli( WVPL_DB_HOST, WVPL_DB_USER, WVPL_DB_PASS );
+	$m->query( 'CREATE DATABASE IF NOT EXISTS `' . WVPL_DB_NAME . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci' );
 	$m->close();
 	if ( file_exists( __DIR__ . '/wp-config.php' ) ) {
 		return 'Database ready; wp-config.php already exists.';
@@ -133,18 +133,18 @@ function marginly_step_config(): string {
 	foreach ( array( 'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY', 'AUTH_SALT', 'SECURE_AUTH_SALT', 'LOGGED_IN_SALT', 'NONCE_SALT' ) as $k ) {
 		$salts .= "define( '{$k}', '" . bin2hex( random_bytes( 32 ) ) . "' );\n";
 	}
-	$cfg = "<?php\n// Local test site generated by marginly-setup.php\n"
-		. "define( 'DB_NAME', '" . MARGINLY_DB_NAME . "' );\ndefine( 'DB_USER', '" . MARGINLY_DB_USER . "' );\ndefine( 'DB_PASSWORD', '" . MARGINLY_DB_PASS . "' );\ndefine( 'DB_HOST', '" . MARGINLY_DB_HOST . "' );\n"
+	$cfg = "<?php\n// Local test site generated by wvpl-setup.php\n"
+		. "define( 'DB_NAME', '" . WVPL_DB_NAME . "' );\ndefine( 'DB_USER', '" . WVPL_DB_USER . "' );\ndefine( 'DB_PASSWORD', '" . WVPL_DB_PASS . "' );\ndefine( 'DB_HOST', '" . WVPL_DB_HOST . "' );\n"
 		. "define( 'DB_CHARSET', 'utf8mb4' );\ndefine( 'DB_COLLATE', '' );\n{$salts}"
 		. "\$table_prefix = 'wp_';\n"
 		. "define( 'WP_DEBUG', true );\ndefine( 'WP_DEBUG_LOG', true );\ndefine( 'WP_DEBUG_DISPLAY', false );\n"
 		. "define( 'FS_METHOD', 'direct' );\ndefine( 'WP_ENVIRONMENT_TYPE', 'local' );\n"
 		. "if ( ! defined( 'ABSPATH' ) ) { define( 'ABSPATH', __DIR__ . '/' ); }\nrequire_once ABSPATH . 'wp-settings.php';\n";
 	file_put_contents( __DIR__ . '/wp-config.php', $cfg );
-	return 'Database `' . MARGINLY_DB_NAME . '` created and wp-config.php written.';
+	return 'Database `' . WVPL_DB_NAME . '` created and wp-config.php written.';
 }
 
-function marginly_step_install(): string {
+function wvpl_step_install(): string {
 	define( 'WP_INSTALLING', true );
 	require __DIR__ . '/wp-load.php';
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -152,17 +152,17 @@ function marginly_step_install(): string {
 		return 'WordPress already installed.';
 	}
 	$pass = wp_generate_password( 20, true, false );
-	wp_install( 'Marginly Test Store', 'admin', 'admin@example.test', false, '', wp_slash( $pass ) );
-	update_option( 'siteurl', MARGINLY_SITE_URL );
-	update_option( 'home', MARGINLY_SITE_URL );
+	wp_install( 'Whyviru Profit Ledger Test Store', 'admin', 'admin@example.test', false, '', wp_slash( $pass ) );
+	update_option( 'siteurl', WVPL_SITE_URL );
+	update_option( 'home', WVPL_SITE_URL );
 	update_option( 'timezone_string', 'Asia/Kolkata' );
 	update_option( 'date_format', 'd M Y' );
-	file_put_contents( __DIR__ . '/marginly-test-credentials.php', "<?php exit; ?>\nLocal test site admin\nURL: " . MARGINLY_SITE_URL . "/wp-admin/\nUsername: admin\nPassword: {$pass}\n" );
-	return 'WordPress installed. Admin credentials saved to marginly-test-credentials.php in the site folder.';
+	file_put_contents( __DIR__ . '/wvpl-test-credentials.php', "<?php exit; ?>\nLocal test site admin\nURL: " . WVPL_SITE_URL . "/wp-admin/\nUsername: admin\nPassword: {$pass}\n" );
+	return 'WordPress installed. Admin credentials saved to wvpl-test-credentials.php in the site folder.';
 }
 
-function marginly_step_woocommerce(): string {
-	marginly_load_wp();
+function wvpl_step_woocommerce(): string {
+	wvpl_load_wp();
 	if ( ! file_exists( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ) {
 		WP_Filesystem();
 		$tmp = download_url( 'https://downloads.wordpress.org/plugin/woocommerce.latest-stable.zip', 600 );
@@ -183,8 +183,8 @@ function marginly_step_woocommerce(): string {
 	return 'WooCommerce ' . $data['Version'] . ' installed and activated.';
 }
 
-function marginly_step_configure(): string {
-	marginly_load_wp();
+function wvpl_step_configure(): string {
+	wvpl_load_wp();
 	if ( class_exists( 'WC_Install' ) ) {
 		WC_Install::install();
 	}
@@ -229,12 +229,12 @@ function marginly_step_configure(): string {
 		update_option( 'woocommerce_free_shipping_' . $fid . '_settings', array( 'title' => 'Free shipping', 'requires' => 'min_amount', 'min_amount' => '2000' ) );
 	}
 
-	// Activate Marginly.
-	$r = activate_plugin( 'marginly-profit-analytics/marginly-profit-analytics.php' );
+	// Activate Whyviru Profit Ledger.
+	$r = activate_plugin( 'whyviru-profit-ledger/whyviru-profit-ledger.php' );
 	if ( is_wp_error( $r ) ) {
-		throw new RuntimeException( 'Marginly activation: ' . $r->get_error_message() );
+		throw new RuntimeException( 'Whyviru Profit Ledger activation: ' . $r->get_error_message() );
 	}
-	$s                        = get_option( 'marginly_settings', array() );
+	$s                        = get_option( 'wvpl_settings', array() );
 	$s['gateway_fee_rules']   = array(
 		'razorpay' => array( 'fixed' => '0', 'rate' => '2', 'base' => 'incl', 'refund' => 'none' ),
 		'cod'      => array( 'fixed' => '30', 'rate' => '0', 'base' => 'incl', 'refund' => 'none' ),
@@ -243,12 +243,12 @@ function marginly_step_configure(): string {
 		'flat_rate'     => array( 'fixed' => '60', 'per_item' => '5' ),
 		'free_shipping' => array( 'fixed' => '70', 'per_item' => '5' ),
 	);
-	update_option( 'marginly_settings', $s, false );
+	update_option( 'wvpl_settings', $s, false );
 	flush_rewrite_rules();
-	return 'Store configured (INR, Asia/Kolkata, 18% GST, flat-rate & free shipping, COD + bank transfer); Marginly activated with fee rules (Razorpay 2%, COD ₹30) and shipping cost rules.';
+	return 'Store configured (INR, Asia/Kolkata, 18% GST, flat-rate & free shipping, COD + bank transfer); Whyviru Profit Ledger activated with fee rules (Razorpay 2%, COD ₹30) and shipping cost rules.';
 }
 
-function marginly_catalog(): array {
+function wvpl_catalog(): array {
 	return array(
 		'Electronics'    => array( array( 'Wireless Earbuds', 1499 ), array( 'Bluetooth Speaker', 2299 ), array( 'Power Bank 10000mAh', 1199 ), array( 'USB-C Cable 1m', 249 ), array( 'Smart Watch Lite', 3499 ), array( 'Phone Stand', 299 ), array( 'Laptop Sleeve', 899 ), array( 'Webcam HD', 2499 ), array( 'Wireless Mouse', 699 ), array( 'Mechanical Keyboard', 3999 ), array( 'LED Desk Lamp', 1299 ), array( 'Car Charger Dual', 449 ), array( 'Screen Protector', 199 ), array( 'Earphone Case', 149 ), array( 'HDMI Cable 2m', 399 ), array( 'Portable SSD 500GB', 4999 ) ),
 		'Apparel'        => array( array( 'Cotton Socks Pack', 349 ), array( 'Canvas Cap', 499 ), array( 'Leather Belt', 899 ), array( 'Woollen Muffler', 799 ), array( 'Sports Wristband', 199 ), array( 'Silk Scarf', 1199 ), array( 'Denim Jacket', 2999 ), array( 'Rain Poncho', 599 ), array( 'Gym Gloves', 449 ), array( 'Sun Hat', 649 ), array( 'Kurta Cotton', 1299 ), array( 'Track Pants', 999 ), array( 'Running Shorts', 699 ), array( 'Handkerchief Set', 249 ), array( 'Winter Gloves', 549 ), array( 'Bandana Pack', 299 ) ),
@@ -258,10 +258,10 @@ function marginly_catalog(): array {
 	);
 }
 
-function marginly_step_products( int $b ): string {
-	marginly_load_wp();
+function wvpl_step_products( int $b ): string {
+	wvpl_load_wp();
 	mt_srand( 4200 + $b );
-	$catalog  = marginly_catalog();
+	$catalog  = wvpl_catalog();
 	$flat     = array();
 	foreach ( $catalog as $cat => $list ) {
 		foreach ( $list as $p ) {
@@ -286,9 +286,9 @@ function marginly_step_products( int $b ): string {
 	}
 
 	$set_cost = static function ( WC_Product $p, ?string $cost ) use ( $from ) {
-		$parsed = \Marginly\Costs\CostService::parse_input( null === $cost ? '' : $cost );
+		$parsed = \WhyviruProfitLedger\Costs\CostService::parse_input( null === $cost ? '' : $cost );
 		if ( null !== $parsed['cost'] ) {
-			\Marginly\Costs\CostService::set( $p, $parsed, 'seed', true, $from, 'Sample data' );
+			\WhyviruProfitLedger\Costs\CostService::set( $p, $parsed, 'seed', true, $from, 'Sample data' );
 		}
 	};
 	$cost_for = static function ( string $name, float $price, int $idx ): ?string {
@@ -306,12 +306,12 @@ function marginly_step_products( int $b ): string {
 
 	if ( 0 === $b ) {
 		foreach ( $flat as $i => $def ) {
-			if ( wc_get_product_id_by_sku( 'MARGINLY-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) ) ) {
+			if ( wc_get_product_id_by_sku( 'WVPL-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) ) ) {
 				continue;
 			}
 			$p = new WC_Product_Simple();
 			$p->set_name( $def[1] );
-			$p->set_sku( 'MARGINLY-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
+			$p->set_sku( 'WVPL-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
 			$p->set_regular_price( (string) $def[2] );
 			$p->set_status( 'publish' );
 			$p->set_category_ids( array( $cat_ids[ $def[0] ] ) );
@@ -326,7 +326,7 @@ function marginly_step_products( int $b ): string {
 	}
 
 	foreach ( $variable_defs as $i => $def ) {
-		if ( wc_get_product_id_by_sku( 'MARGINLY-V' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) ) ) {
+		if ( wc_get_product_id_by_sku( 'WVPL-V' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) ) ) {
 			continue;
 		}
 		list( $cat, $name, $price, $attr_name, $values ) = $def;
@@ -337,7 +337,7 @@ function marginly_step_products( int $b ): string {
 		$attr->set_visible( true );
 		$attr->set_variation( true );
 		$p->set_name( $name );
-		$p->set_sku( 'MARGINLY-V' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
+		$p->set_sku( 'WVPL-V' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
 		$p->set_status( 'publish' );
 		$p->set_category_ids( array( $cat_ids[ $cat ] ) );
 		$p->set_attributes( array( $attr ) );
@@ -364,23 +364,23 @@ function marginly_step_products( int $b ): string {
 	$changed = 0;
 	$at      = gmdate( 'Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS );
 	foreach ( array( 1, 4, 9, 17, 20, 33, 38, 47, 52, 61 ) as $i ) {
-		$pid = wc_get_product_id_by_sku( 'MARGINLY-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
+		$pid = wc_get_product_id_by_sku( 'WVPL-S' . str_pad( (string) $i, 3, '0', STR_PAD_LEFT ) );
 		$p   = $pid ? wc_get_product( $pid ) : null;
 		if ( ! $p ) {
 			continue;
 		}
-		$cur = \Marginly\Costs\CostService::current( $p );
-		if ( 'known' === $cur['state'] && count( \Marginly\Costs\CostService::history( $pid ) ) < 2 ) {
+		$cur = \WhyviruProfitLedger\Costs\CostService::current( $p );
+		if ( 'known' === $cur['state'] && count( \WhyviruProfitLedger\Costs\CostService::history( $pid ) ) < 2 ) {
 			$new = number_format( (float) $cur['cost'] * 1.12, 2, '.', '' );
-			\Marginly\Costs\CostService::set( $p, \Marginly\Costs\CostService::parse_input( $new ), 'seed', true, $at, 'Supplier price increase' );
+			\WhyviruProfitLedger\Costs\CostService::set( $p, \WhyviruProfitLedger\Costs\CostService::parse_input( $new ), 'seed', true, $at, 'Supplier price increase' );
 			$changed++;
 		}
 	}
 	return "Created {$made} variable products (60 variations) and applied a supplier cost increase to {$changed} products 30 days ago.";
 }
 
-function marginly_step_customers(): string {
-	marginly_load_wp();
+function wvpl_step_customers(): string {
+	wvpl_load_wp();
 	mt_srand( 77 );
 	$people = array( array( 'Aarav', 'Sharma', 'Lucknow', 'UP', '226010' ), array( 'Priya', 'Verma', 'Kanpur', 'UP', '208001' ), array( 'Rohan', 'Gupta', 'Delhi', 'DL', '110001' ), array( 'Ananya', 'Singh', 'Varanasi', 'UP', '221001' ), array( 'Vikram', 'Yadav', 'Prayagraj', 'UP', '211001' ), array( 'Neha', 'Patel', 'Ahmedabad', 'GJ', '380001' ), array( 'Arjun', 'Reddy', 'Hyderabad', 'TS', '500001' ), array( 'Kavya', 'Nair', 'Kochi', 'KL', '682001' ), array( 'Ishaan', 'Mehta', 'Mumbai', 'MH', '400001' ), array( 'Sneha', 'Iyer', 'Chennai', 'TN', '600001' ), array( 'Aditya', 'Joshi', 'Pune', 'MH', '411001' ), array( 'Meera', 'Das', 'Kolkata', 'WB', '700001' ) );
 	$made   = 0;
@@ -427,8 +427,8 @@ function marginly_step_customers(): string {
 	return "Created {$made} customer accounts (customer1–12@example.test), a shop-manager account and coupons SAVE10, FLAT200, FESTIVE15.";
 }
 
-function marginly_step_orders( int $b ): string {
-	marginly_load_wp();
+function wvpl_step_orders( int $b ): string {
+	wvpl_load_wp();
 	mt_srand( 9000 + $b );
 	$products = wc_get_products( array( 'limit' => -1, 'status' => 'publish', 'type' => array( 'simple', 'variable' ), 'return' => 'objects' ) );
 	$pool     = array();
@@ -449,14 +449,14 @@ function marginly_step_orders( int $b ): string {
 	foreach ( WC_Shipping_Zones::get_zones() as $z ) {
 		$shipping = $z;
 	}
-	$start = $b * MARGINLY_BATCH;
-	$end   = min( MARGINLY_ORDERS, $start + MARGINLY_BATCH );
+	$start = $b * WVPL_BATCH;
+	$end   = min( WVPL_ORDERS, $start + WVPL_BATCH );
 	$made  = 0;
 	for ( $n = $start; $n < $end; $n++ ) {
-		if ( get_option( 'marginly_seed_order_' . $n ) ) {
+		if ( get_option( 'wvpl_seed_order_' . $n ) ) {
 			continue;
 		}
-		$created = marginly_rand_ts( 120 );
+		$created = wvpl_rand_ts( 120 );
 		$cust    = ( mt_rand( 1, 100 ) <= 85 && $customers ) ? (int) $customers[ array_rand( $customers ) ] : 0;
 		$order   = wc_create_order( array( 'customer_id' => $cust, 'created_via' => mt_rand( 0, 1 ) ? 'checkout' : 'store-api' ) );
 		if ( $cust ) {
@@ -539,15 +539,15 @@ function marginly_step_orders( int $b ): string {
 		}
 		// ~20% of shipped orders get the actual courier invoice amount.
 		if ( 'completed' === $status && mt_rand( 1, 100 ) <= 20 ) {
-			$order->update_meta_data( '_marginly_shipping_cost_actual', (string) mt_rand( 55, 110 ) );
+			$order->update_meta_data( '_wvpl_shipping_cost_actual', (string) mt_rand( 55, 110 ) );
 		}
 		$order->set_status( $status );
 		$order->save();
-		update_option( 'marginly_seed_order_' . $n, $order->get_id(), false );
+		update_option( 'wvpl_seed_order_' . $n, $order->get_id(), false );
 		$made++;
 	}
 	// Three USD orders (e.g. via a multi-currency checkout) to show per-currency reporting.
-	if ( $end >= MARGINLY_ORDERS && ! get_option( 'marginly_seed_usd' ) ) {
+	if ( $end >= WVPL_ORDERS && ! get_option( 'wvpl_seed_usd' ) ) {
 		for ( $i = 0; $i < 3; $i++ ) {
 			$order = wc_create_order();
 			$order->set_currency( 'USD' );
@@ -563,20 +563,20 @@ function marginly_step_orders( int $b ): string {
 			$order->calculate_totals( false );
 			$order->set_payment_method( 'razorpay' );
 			$order->set_payment_method_title( 'Razorpay' );
-			$ts = marginly_rand_ts( 25 );
+			$ts = wvpl_rand_ts( 25 );
 			$order->set_date_created( $ts );
 			$order->set_date_paid( $ts + 120 );
 			$order->set_status( 'completed' );
 			$order->save();
 		}
-		update_option( 'marginly_seed_usd', 1, false );
+		update_option( 'wvpl_seed_usd', 1, false );
 	}
 	return 'Orders ' . ( $start + 1 ) . '–' . $end . ": created {$made}.";
 }
 
-function marginly_step_refunds(): string {
-	marginly_load_wp();
-	if ( get_option( 'marginly_seed_refunds' ) ) {
+function wvpl_step_refunds(): string {
+	wvpl_load_wp();
+	if ( get_option( 'wvpl_seed_refunds' ) ) {
 		return 'Refunds already created.';
 	}
 	mt_srand( 555 );
@@ -634,18 +634,18 @@ function marginly_step_refunds(): string {
 		$refund->save();
 		$done[ $type ] = ( $done[ $type ] ?? 0 ) + 1;
 	}
-	update_option( 'marginly_seed_refunds', 1, false );
+	update_option( 'wvpl_seed_refunds', 1, false );
 	return 'Refunds: ' . http_build_query( $done, '', ', ' ) . '.';
 }
 
-function marginly_step_expenses(): string {
-	marginly_load_wp();
-	if ( get_option( 'marginly_seed_expenses' ) ) {
+function wvpl_step_expenses(): string {
+	wvpl_load_wp();
+	if ( get_option( 'wvpl_seed_expenses' ) ) {
 		return 'Expenses already created.';
 	}
 	mt_srand( 321 );
 	$cats = array();
-	foreach ( \Marginly\Expenses\ExpenseRepository::categories() as $c ) {
+	foreach ( \WhyviruProfitLedger\Expenses\ExpenseRepository::categories() as $c ) {
 		$cats[ $c['slug'] ] = (int) $c['id'];
 	}
 	$tz    = wp_timezone();
@@ -667,7 +667,7 @@ function marginly_step_expenses(): string {
 			if ( $date > new DateTimeImmutable( 'now', $tz ) ) {
 				continue;
 			}
-			$r = \Marginly\Expenses\ExpenseRepository::create( array( 'title' => $it[0], 'category_id' => $cats[ $it[1] ], 'amount' => (string) $it[2], 'currency' => 'INR', 'expense_date' => $date->format( 'Y-m-d' ), 'scope' => 'business', 'source' => 'seed' ) );
+			$r = \WhyviruProfitLedger\Expenses\ExpenseRepository::create( array( 'title' => $it[0], 'category_id' => $cats[ $it[1] ], 'amount' => (string) $it[2], 'currency' => 'INR', 'expense_date' => $date->format( 'Y-m-d' ), 'scope' => 'business', 'source' => 'seed' ) );
 			if ( is_wp_error( $r ) ) {
 				throw new RuntimeException( $r->get_error_message() );
 			}
@@ -677,41 +677,41 @@ function marginly_step_expenses(): string {
 	// Two order-linked expenses (special packaging for large orders).
 	$big = wc_get_orders( array( 'status' => 'completed', 'currency' => 'INR', 'limit' => 2, 'orderby' => 'total', 'order' => 'DESC', 'return' => 'ids' ) );
 	foreach ( $big as $oid ) {
-		\Marginly\Expenses\ExpenseRepository::create( array( 'title' => 'Gift packaging', 'category_id' => $cats['packaging'], 'amount' => '150', 'expense_date' => wp_date( 'Y-m-d' ), 'scope' => 'order', 'order_id' => $oid, 'source' => 'seed' ) );
+		\WhyviruProfitLedger\Expenses\ExpenseRepository::create( array( 'title' => 'Gift packaging', 'category_id' => $cats['packaging'], 'amount' => '150', 'expense_date' => wp_date( 'Y-m-d' ), 'scope' => 'order', 'order_id' => $oid, 'source' => 'seed' ) );
 		$count++;
 	}
-	update_option( 'marginly_seed_expenses', 1, false );
+	update_option( 'wvpl_seed_expenses', 1, false );
 	return "Created {$count} expenses over the last 4 months (ads, salaries, rent, hosting, software, utilities, packaging) incl. 2 order-linked.";
 }
 
-function marginly_step_analyse(): string {
-	marginly_load_wp();
-	\Marginly\Jobs\Jobs::start( true, 100 );
+function wvpl_step_analyse(): string {
+	wvpl_load_wp();
+	\WhyviruProfitLedger\Jobs\Jobs::start( true, 100 );
 	$guard = 0;
-	while ( \Marginly\Jobs\Jobs::run_batch() && $guard++ < 50 ) {
+	while ( \WhyviruProfitLedger\Jobs\Jobs::run_batch() && $guard++ < 50 ) {
 		// keep going.
 	}
-	$s = \Marginly\Jobs\Jobs::state();
+	$s = \WhyviruProfitLedger\Jobs\Jobs::state();
 	return sprintf( 'Analysed %d orders (%d snapshots written, %d errors).', $s['processed'], $s['saved'], $s['errors'] );
 }
 
-function marginly_step_login(): string {
-	marginly_load_wp();
+function wvpl_step_login(): string {
+	wvpl_load_wp();
 	wp_set_auth_cookie( 1, true );
 	return 'Logged in as admin.';
 }
 
 // ---------------------------------------------------------------- Runner UI.
 
-function marginly_runner_page(): void {
-	$steps = array( array( 'download_wp', 0, 'Download WordPress' ), array( 'config', 0, 'Create database + wp-config' ), array( 'install', 0, 'Install WordPress' ), array( 'woocommerce', 0, 'Install WooCommerce' ), array( 'configure', 0, 'Configure store + activate Marginly' ), array( 'products', 0, '80 simple products' ), array( 'products', 1, '20 variable products' ), array( 'customers', 0, 'Customers, manager, coupons' ) );
-	for ( $i = 0; $i < ceil( MARGINLY_ORDERS / MARGINLY_BATCH ); $i++ ) {
+function wvpl_runner_page(): void {
+	$steps = array( array( 'download_wp', 0, 'Download WordPress' ), array( 'config', 0, 'Create database + wp-config' ), array( 'install', 0, 'Install WordPress' ), array( 'woocommerce', 0, 'Install WooCommerce' ), array( 'configure', 0, 'Configure store + activate Whyviru Profit Ledger' ), array( 'products', 0, '80 simple products' ), array( 'products', 1, '20 variable products' ), array( 'customers', 0, 'Customers, manager, coupons' ) );
+	for ( $i = 0; $i < ceil( WVPL_ORDERS / WVPL_BATCH ); $i++ ) {
 		$steps[] = array( 'orders', $i, 'Orders batch ' . ( $i + 1 ) );
 	}
 	$steps = array_merge( $steps, array( array( 'refunds', 0, 'Refunds' ), array( 'expenses', 0, 'Expenses' ), array( 'analyse', 0, 'Analyse all orders' ), array( 'login', 0, 'Log in' ) ) );
-	?><!doctype html><html><head><meta charset="utf-8"><title>Marginly test site setup</title>
+	?><!doctype html><html><head><meta charset="utf-8"><title>Whyviru Profit Ledger test site setup</title>
 	<style>body{font:14px/1.5 system-ui;margin:40px;max-width:900px}li{margin:4px 0}.ok{color:#00701a}.err{color:#b32d2e}.run{color:#996800}</style></head>
-	<body><h1>Marginly local test site</h1><ol id="log"></ol><p id="done"></p>
+	<body><h1>Whyviru Profit Ledger local test site</h1><ol id="log"></ol><p id="done"></p>
 	<script>
 	const steps = <?php echo json_encode( $steps ); ?>;
 	(async () => {
@@ -722,11 +722,11 @@ function marginly_runner_page(): void {
 				const r = await fetch('?step=' + step + '&b=' + b, { credentials: 'same-origin' });
 				const j = await r.json();
 				li.className = j.ok ? 'ok' : 'err'; li.textContent = label + ': ' + j.msg;
-				if (!j.ok) { document.getElementById('done').textContent = 'STOPPED. Fix the error and reload to resume (completed steps are skipped).'; window.marginlySetupDone = 'error'; return; }
-			} catch (e) { li.className = 'err'; li.textContent = label + ': ' + e; window.marginlySetupDone = 'error'; return; }
+				if (!j.ok) { document.getElementById('done').textContent = 'STOPPED. Fix the error and reload to resume (completed steps are skipped).'; window.wvplSetupDone = 'error'; return; }
+			} catch (e) { li.className = 'err'; li.textContent = label + ': ' + e; window.wvplSetupDone = 'error'; return; }
 		}
-		document.getElementById('done').innerHTML = '<strong>All done.</strong> <a href="wp-admin/admin.php?page=marginly">Open the profit dashboard →</a>';
-		window.marginlySetupDone = 'ok';
+		document.getElementById('done').innerHTML = '<strong>All done.</strong> <a href="wp-admin/admin.php?page=wvpl">Open the profit dashboard →</a>';
+		window.wvplSetupDone = 'ok';
 	})();
 	</script></body></html>
 	<?php

@@ -5,7 +5,7 @@
 | Asset | Threat | Control |
 |---|---|---|
 | Product costs, margins, profit | disclosure to customers, competitors, low-privilege users | capability checks on every route/page; nothing in storefront, Store API or `wc/v3` responses; exports tied to user |
-| Settings, rules, costs | unauthorized modification (CSRF, privilege escalation) | REST nonce, admin-post nonces, `marginly_manage_*` capabilities, schema validation |
+| Settings, rules, costs | unauthorized modification (CSRF, privilege escalation) | REST nonce, admin-post nonces, `wvpl_manage_*` capabilities, schema validation |
 | Database | SQL injection | `$wpdb->prepare()` for every variable; identifiers (table/column/order-by) from allow-lists only |
 | Admin UI | stored/reflected XSS (product names, expense titles, CSV contents) | React escapes by default; no `dangerouslySetInnerHTML`; PHP output `esc_html`/`esc_attr`/`esc_url`/`wp_kses_post` |
 | CSV exports | formula injection in Excel/Sheets | `CsvEscaper` (§4) |
@@ -16,7 +16,7 @@
 
 ## 2. Capabilities (D-13)
 
-`marginly_view_reports`, `marginly_export_reports`, `marginly_manage_costs`, `marginly_manage_expenses`, `marginly_manage_settings`. Added on activation to `administrator` (all) and `shop_manager` (all except settings). Never check roles directly: always `current_user_can()`. Multisite: super admins pass via core. A meta-capability map is not needed (no per-object ownership) except for exports, which also check `export.user_id === get_current_user_id()`.
+`wvpl_view_reports`, `wvpl_export_reports`, `wvpl_manage_costs`, `wvpl_manage_expenses`, `wvpl_manage_settings`. Added on activation to `administrator` (all) and `shop_manager` (all except settings). Never check roles directly: always `current_user_can()`. Multisite: super admins pass via core. A meta-capability map is not needed (no per-object ownership) except for exports, which also check `export.user_id === get_current_user_id()`.
 
 ## 3. Request handling rules
 

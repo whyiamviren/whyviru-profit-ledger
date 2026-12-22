@@ -2,12 +2,12 @@
 /**
  * Audit log writer (no customer personal data).
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Support;
+namespace WhyviruProfitLedger\Support;
 
-use Marginly\Database\Schema;
+use WhyviruProfitLedger\Database\Schema;
 
 defined( 'ABSPATH' ) || exit;
 

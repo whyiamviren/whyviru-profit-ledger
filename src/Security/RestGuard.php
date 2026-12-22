@@ -4,10 +4,10 @@
  * Store API and storefront never receive this data; this covers authenticated API keys
  * that may have read access to products/orders but not to profit reports.
  *
- * @package Marginly
+ * @package WhyviruProfitLedger
  */
 
-namespace Marginly\Security;
+namespace WhyviruProfitLedger\Security;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -34,7 +34,7 @@ final class RestGuard {
 					$data['meta_data'],
 					static function ( $m ) {
 						$key = is_object( $m ) ? ( $m->key ?? '' ) : ( $m['key'] ?? '' );
-						return 0 !== strpos( (string) $key, '_marginly_' );
+						return 0 !== strpos( (string) $key, '_wvpl_' );
 					}
 				)
 			);
@@ -44,6 +44,6 @@ final class RestGuard {
 	}
 
 	public static function protect( $protected, $meta_key ) {
-		return 0 === strpos( (string) $meta_key, '_marginly_' ) ? true : $protected;
+		return 0 === strpos( (string) $meta_key, '_wvpl_' ) ? true : $protected;
 	}
 }
