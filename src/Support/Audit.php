@@ -2,12 +2,12 @@
 /**
  * Audit log writer (no customer personal data).
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Support;
+namespace Labhly\Support;
 
-use Marginly\Database\Schema;
+use Labhly\Database\Schema;
 
 defined( 'ABSPATH' ) || exit;
 

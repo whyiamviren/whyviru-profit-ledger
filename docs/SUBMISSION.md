@@ -1,11 +1,11 @@
-# Submitting Marginly to WordPress.org
+# Submitting Labhly to WordPress.org
 
 Status on 2026-12-16: the release ZIP passes Plugin Check with no errors or warnings, and 120/120 automated tests pass on both HPOS and legacy order storage.
 
 ## Before you submit (owner actions)
 
 1. **WordPress.org account.** `readme.txt` lists `Contributors: whyiamviren`. Replace it with your exact WordPress.org username (case-sensitive) if different.
-2. **Check the name is free.** Open https://wordpress.org/plugins/marginly-profit-analytics/: it should be "not found". Also search the directory for "Marginly".
+2. **Check the name is free.** Open https://wordpress.org/plugins/labhly-profit-ledger/: it should be "not found". Also search the directory for "Labhly".
 3. **Optional but recommended:** add `Plugin URI` / `Author URI` headers if you have a product page (e.g. on nextdevera.com). Do not use "woo" in any domain you link.
 4. **Screenshots and banner** go to the SVN `/assets` folder after approval, not in the ZIP:
    - `screenshot-1.png` … `screenshot-5.png` matching the captions in readme.txt
@@ -15,17 +15,17 @@ Status on 2026-12-16: the release ZIP passes Plugin Check with no errors or warn
 ## Submit
 
 1. Go to https://wordpress.org/plugins/developers/add/ while logged in.
-2. Upload `marginly-profit-analytics-1.0.0.zip`.
-3. Confirm the slug shown is `marginly-profit-analytics`.
+2. Upload `labhly-profit-ledger-1.0.0.zip`.
+3. Confirm the slug shown is `labhly-profit-ledger`.
 4. Reviews take 1–10 weeks. Reply to the review email from the same address; fix and re-upload in the reply flow.
 
 ## After approval (SVN)
 
 ```
-svn co https://plugins.svn.wordpress.org/marginly-profit-analytics marginly-svn
-cd marginly-svn
+svn co https://plugins.svn.wordpress.org/labhly-profit-ledger labhly-svn
+cd labhly-svn
 # copy the ZIP contents into trunk/
-cp -r /path/to/marginly-profit-analytics/* trunk/
+cp -r /path/to/labhly-profit-ledger/* trunk/
 svn add --force trunk
 svn cp trunk tags/1.0.0
 # copy banners, icons and screenshots into assets/
@@ -33,7 +33,7 @@ svn add --force assets
 svn ci -m "Release 1.0.0" --username YOUR_WPORG_USERNAME
 ```
 
-Stable tag in readme.txt must equal the tag folder (1.0.0). Bump `Version`, `MARGINLY_VERSION` and `Stable tag` together for every release.
+Stable tag in readme.txt must equal the tag folder (1.0.0). Bump `Version`, `LABHLY_VERSION` and `Stable tag` together for every release.
 
 ## Known limitations (documented in readme FAQ / to address later)
 

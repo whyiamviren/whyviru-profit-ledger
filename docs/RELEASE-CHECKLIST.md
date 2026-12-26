@@ -57,7 +57,7 @@ Every box needs evidence (link to CI run, report, or screenshot). Nothing is pub
 
 ## Release
 - ☐ `CHANGELOG.md` and readme changelog updated
-- ☐ Version bumped in main file, `readme.txt` Stable tag, `MARGINLY_VERSION`, `package.json`
+- ☐ Version bumped in main file, `readme.txt` Stable tag, `LABHLY_VERSION`, `package.json`
 - ☐ SVN steps prepared (trunk, tag, assets): **execute only after approval**
 - ☐ Known-issues document updated
 - ☐ Owner approval recorded (date, name)

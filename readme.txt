@@ -1,4 +1,4 @@
-=== Marginly – Profit Analytics for WooCommerce ===
+=== Labhly Profit Ledger for WooCommerce ===
 Contributors: whyviru
 Tags: profit, cost of goods, cogs, woocommerce reports, margin
 Requires at least: 7.1

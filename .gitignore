@@ -6,4 +6,4 @@ Thumbs.db
 *.log
 .env
 wpiq-test-credentials.php
-marginly-test-credentials.php
+labhly-test-credentials.php

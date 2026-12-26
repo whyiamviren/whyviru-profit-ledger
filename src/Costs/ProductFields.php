@@ -4,12 +4,12 @@
  *
  * Empty = cost unknown (missing). 0 = product genuinely costs nothing.
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Costs;
+namespace Labhly\Costs;
 
-use Marginly\Security\Capabilities;
+use Labhly\Security\Capabilities;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ final class ProductFields {
 	}
 
 	private static function help(): string {
-		return __( 'Leave empty if unknown (reported as missing). Enter 0 only if the item truly costs nothing. Used by Marginly profit reports; never shown to customers.', 'marginly-profit-analytics' );
+		return __( 'Leave empty if unknown (reported as missing). Enter 0 only if the item truly costs nothing. Used by Labhly profit reports; never shown to customers.', 'labhly-profit-ledger' );
 	}
 
 	public static function simple_field(): void {
@@ -32,11 +32,11 @@ final class ProductFields {
 			return;
 		}
 		$cur = CostService::current( $product_object );
-		echo '<div class="options_group marginly-cost-group">';
+		echo '<div class="options_group labhly-cost-group">';
 		woocommerce_wp_text_input(
 			array(
-				'id'          => 'marginly_cost',
-				'label'       => sprintf( /* translators: %s currency symbol */ __( 'Product cost (%s)', 'marginly-profit-analytics' ), get_woocommerce_currency_symbol() ),
+				'id'          => 'labhly_cost',
+				'label'       => sprintf( /* translators: %s currency symbol */ __( 'Product cost (%s)', 'labhly-profit-ledger' ), get_woocommerce_currency_symbol() ),
 				'value'       => null === $cur['cost'] ? '' : wc_format_localized_price( rtrim( rtrim( $cur['cost'], '0' ), '.' ) ),
 				'data_type'   => 'price',
 				'desc_tip'    => true,
@@ -46,9 +46,9 @@ final class ProductFields {
 		);
 		woocommerce_wp_checkbox(
 			array(
-				'id'            => 'marginly_cost_inherit',
-				'label'         => __( 'Variations inherit cost', 'marginly-profit-analytics' ),
-				'description'   => __( 'Use the cost above for variations that have no cost of their own.', 'marginly-profit-analytics' ),
+				'id'            => 'labhly_cost_inherit',
+				'label'         => __( 'Variations inherit cost', 'labhly-profit-ledger' ),
+				'description'   => __( 'Use the cost above for variations that have no cost of their own.', 'labhly-profit-ledger' ),
 				'value'         => $product_object->get_meta( CostService::META_INHERIT ) === 'yes' ? 'yes' : 'no',
 				'wrapper_class' => 'show_if_variable',
 			)
@@ -62,15 +62,15 @@ final class ProductFields {
 		}
 		// Nonce verified by WooCommerce before this hook (woocommerce_meta_nonce).
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
-		if ( isset( $_POST['marginly_cost'] ) ) {
-			$parsed = CostService::parse_input( sanitize_text_field( wp_unslash( $_POST['marginly_cost'] ) ) );
+		if ( isset( $_POST['labhly_cost'] ) ) {
+			$parsed = CostService::parse_input( sanitize_text_field( wp_unslash( $_POST['labhly_cost'] ) ) );
 			if ( ! is_wp_error( $parsed ) ) {
 				CostService::set( $product, $parsed, 'editor', false );
 			} else {
 				\WC_Admin_Meta_Boxes::add_error( $parsed->get_error_message() );
 			}
 		}
-		$product->update_meta_data( CostService::META_INHERIT, isset( $_POST['marginly_cost_inherit'] ) ? 'yes' : 'no' );
+		$product->update_meta_data( CostService::META_INHERIT, isset( $_POST['labhly_cost_inherit'] ) ? 'yes' : 'no' );
 		// phpcs:enable
 	}
 
@@ -85,9 +85,9 @@ final class ProductFields {
 		$cur = CostService::current( $v );
 		woocommerce_wp_text_input(
 			array(
-				'id'            => "marginly_variation_cost_{$loop}",
-				'name'          => "marginly_variation_cost[{$loop}]",
-				'label'         => sprintf( /* translators: %s currency symbol */ __( 'Cost (%s)', 'marginly-profit-analytics' ), get_woocommerce_currency_symbol() ),
+				'id'            => "labhly_variation_cost_{$loop}",
+				'name'          => "labhly_variation_cost[{$loop}]",
+				'label'         => sprintf( /* translators: %s currency symbol */ __( 'Cost (%s)', 'labhly-profit-ledger' ), get_woocommerce_currency_symbol() ),
 				'value'         => null === $cur['cost'] ? '' : wc_format_localized_price( rtrim( rtrim( $cur['cost'], '0' ), '.' ) ),
 				'data_type'     => 'price',
 				'desc_tip'      => true,
@@ -102,12 +102,12 @@ final class ProductFields {
 			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified by WooCommerce variation save handler.
-		if ( ! isset( $_POST['marginly_variation_cost'][ $i ] ) ) {
+		if ( ! isset( $_POST['labhly_variation_cost'][ $i ] ) ) {
 			return;
 		}
 		$v = wc_get_product( $variation_id );
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$parsed = CostService::parse_input( sanitize_text_field( wp_unslash( $_POST['marginly_variation_cost'][ $i ] ) ) );
+		$parsed = CostService::parse_input( sanitize_text_field( wp_unslash( $_POST['labhly_variation_cost'][ $i ] ) ) );
 		if ( $v && ! is_wp_error( $parsed ) ) {
 			CostService::set( $v, $parsed, 'editor', true );
 		}

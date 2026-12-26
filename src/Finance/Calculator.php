@@ -3,10 +3,10 @@
  * Central, WordPress-free profit calculation engine.
  * Implements docs/FINANCIAL-CALCULATIONS.md §4–§11.
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Finance;
+namespace Labhly\Finance;
 
 defined( 'ABSPATH' ) || exit;
 

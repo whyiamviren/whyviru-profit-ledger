@@ -2,20 +2,20 @@
 /**
  * Custom capabilities (D-13).
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Security;
+namespace Labhly\Security;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Capabilities {
 
-	const VIEW     = 'marginly_view_reports';
-	const EXPORT   = 'marginly_export_reports';
-	const COSTS    = 'marginly_manage_costs';
-	const EXPENSES = 'marginly_manage_expenses';
-	const SETTINGS = 'marginly_manage_settings';
+	const VIEW     = 'labhly_view_reports';
+	const EXPORT   = 'labhly_export_reports';
+	const COSTS    = 'labhly_manage_costs';
+	const EXPENSES = 'labhly_manage_expenses';
+	const SETTINGS = 'labhly_manage_settings';
 
 	public static function add(): void {
 		$all = array( self::VIEW, self::EXPORT, self::COSTS, self::EXPENSES, self::SETTINGS );

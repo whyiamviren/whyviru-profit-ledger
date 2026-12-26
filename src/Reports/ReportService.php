@@ -3,15 +3,15 @@
  * Single query service used by the dashboard, tables and CSV exports
  * (guarantees exported values equal on-screen values).
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Reports;
+namespace Labhly\Reports;
 
-use Marginly\Database\Schema;
-use Marginly\Finance\Calculator;
-use Marginly\Finance\Decimal;
-use Marginly\Support\Settings;
+use Labhly\Database\Schema;
+use Labhly\Finance\Calculator;
+use Labhly\Finance\Decimal;
+use Labhly\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

@@ -4,23 +4,23 @@
  *
  * Unknown cost is never zero: state "missing" carries a NULL cost.
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Costs;
+namespace Labhly\Costs;
 
-use Marginly\Database\Schema;
-use Marginly\Finance\Decimal;
-use Marginly\Support\Audit;
-use Marginly\Support\Settings;
+use Labhly\Database\Schema;
+use Labhly\Finance\Decimal;
+use Labhly\Support\Audit;
+use Labhly\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 final class CostService {
 
-	const META_COST    = '_marginly_cost';
-	const META_STATE   = '_marginly_cost_state';
-	const META_INHERIT = '_marginly_cost_inherit';
+	const META_COST    = '_labhly_cost';
+	const META_STATE   = '_labhly_cost_state';
+	const META_INHERIT = '_labhly_cost_inherit';
 
 	/** @return array{cost:?string,state:string} */
 	public static function current( \WC_Product $product ): array {
@@ -44,11 +44,11 @@ final class CostService {
 		}
 		$norm = wc_format_decimal( $raw );
 		if ( '' === $norm || ! is_numeric( $norm ) ) {
-			return new \WP_Error( 'marginly_invalid_cost', __( 'Cost must be a number.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_invalid_cost', __( 'Cost must be a number.', 'labhly-profit-ledger' ) );
 		}
 		$d = Decimal::of( $norm );
 		if ( $d->is_negative() ) {
-			return new \WP_Error( 'marginly_negative_cost', __( 'Cost cannot be negative.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_negative_cost', __( 'Cost cannot be negative.', 'labhly-profit-ledger' ) );
 		}
 		return array(
 			'cost'  => (string) $d,

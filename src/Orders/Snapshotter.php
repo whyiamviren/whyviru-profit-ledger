@@ -3,23 +3,23 @@
  * Builds order, item and refund snapshots from WooCommerce CRUD objects.
  * Idempotent: unchanged orders (same source hash + calc version) are skipped.
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Orders;
+namespace Labhly\Orders;
 
-use Marginly\Costs\CostService;
-use Marginly\Database\Schema;
-use Marginly\Finance\Decimal;
-use Marginly\Support\Settings;
+use Labhly\Costs\CostService;
+use Labhly\Database\Schema;
+use Labhly\Finance\Decimal;
+use Labhly\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 final class Snapshotter {
 
-	const META_FEE_ACTUAL  = '_marginly_gateway_fee_actual';
-	const META_SHIP_ACTUAL = '_marginly_shipping_cost_actual';
-	const META_OVERRIDES   = '_marginly_cogs_overrides';
+	const META_FEE_ACTUAL  = '_labhly_gateway_fee_actual';
+	const META_SHIP_ACTUAL = '_labhly_shipping_cost_actual';
+	const META_OVERRIDES   = '_labhly_cogs_overrides';
 
 	/**
 	 * @param bool $force         Recompute even if hash unchanged.
@@ -43,14 +43,14 @@ final class Snapshotter {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$existing = $wpdb->get_row( $wpdb->prepare( 'SELECT source_hash, calc_version, gateway_fee_source, gateway_fee_rule_json, shipping_cost, shipping_cost_source FROM %i WHERE order_id = %d', $t_orders, $order_id ), ARRAY_A );
 		$hash     = self::hash( $order );
-		if ( ! $force && $existing && $existing['source_hash'] === $hash && (int) $existing['calc_version'] === MARGINLY_CALC_VERSION ) {
+		if ( ! $force && $existing && $existing['source_hash'] === $hash && (int) $existing['calc_version'] === LABHLY_CALC_VERSION ) {
 			return 'skipped';
 		}
 
 		$data = self::build( $order, $existing, $reapply_rules );
 		$data['order']['source_hash'] = $hash;
 		self::write( $order_id, $data );
-		do_action( 'marginly_order_snapshot_saved', $order_id, $data );
+		do_action( 'labhly_order_snapshot_saved', $order_id, $data );
 		return 'saved';
 	}
 
@@ -72,7 +72,7 @@ final class Snapshotter {
 			$order->get_meta( self::META_FEE_ACTUAL ),
 			$order->get_meta( self::META_SHIP_ACTUAL ),
 			wp_json_encode( $order->get_meta( self::META_OVERRIDES ) ),
-			(string) get_option( 'marginly_cache_generation', 0 ),
+			(string) get_option( 'labhly_cache_generation', 0 ),
 		);
 		foreach ( $order->get_items( array( 'line_item', 'shipping', 'fee' ) ) as $id => $item ) {
 			$parts[] = $id . ':' . $item->get_quantity() . ':' . $item->get_total() . ':' . $item->get_meta( '_restock_refunded_items' );
@@ -395,7 +395,7 @@ final class Snapshotter {
 			'missing_cost_items'    => $missing,
 			'has_estimated'         => ( $estimated || 'estimated' === $fee_source || 'estimated' === $ship_source || in_array( 'refund_estimated_tax_split', $flags, true ) ) ? 1 : 0,
 			'flags'                 => substr( implode( ',', array_unique( $flags ) ), 0, 255 ),
-			'calc_version'          => MARGINLY_CALC_VERSION,
+			'calc_version'          => LABHLY_CALC_VERSION,
 			'synced_at_gmt'         => gmdate( 'Y-m-d H:i:s' ),
 		);
 

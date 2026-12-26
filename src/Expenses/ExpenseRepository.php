@@ -2,16 +2,16 @@
 /**
  * Business expenses CRUD with double-counting guard (D-10).
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Expenses;
+namespace Labhly\Expenses;
 
-use Marginly\Database\Schema;
-use Marginly\Finance\Decimal;
-use Marginly\Orders\Snapshotter;
-use Marginly\Support\Audit;
-use Marginly\Support\Settings;
+use Labhly\Database\Schema;
+use Labhly\Finance\Decimal;
+use Labhly\Orders\Snapshotter;
+use Labhly\Support\Audit;
+use Labhly\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -43,17 +43,17 @@ final class ExpenseRepository {
 		$amt   = wc_format_decimal( $in['amount'] ?? '' );
 
 		if ( '' === $title ) {
-			return new \WP_Error( 'marginly_title', __( 'Title is required.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_title', __( 'Title is required.', 'labhly-profit-ledger' ) );
 		}
 		if ( '' === $amt || ! is_numeric( $amt ) || Decimal::of( $amt )->is_negative() || Decimal::of( $amt )->is_zero() ) {
-			return new \WP_Error( 'marginly_amount', __( 'Amount must be a positive number.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_amount', __( 'Amount must be a positive number.', 'labhly-profit-ledger' ) );
 		}
 		$d = \DateTimeImmutable::createFromFormat( '!Y-m-d', $date );
 		if ( ! $d || $d->format( 'Y-m-d' ) !== $date ) {
-			return new \WP_Error( 'marginly_date', __( 'Enter a valid date (YYYY-MM-DD).', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_date', __( 'Enter a valid date (YYYY-MM-DD).', 'labhly-profit-ledger' ) );
 		}
 		if ( ! preg_match( '/^[A-Z]{3}$/', $cur ) ) {
-			return new \WP_Error( 'marginly_currency', __( 'Invalid currency.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_currency', __( 'Invalid currency.', 'labhly-profit-ledger' ) );
 		}
 		$category = null;
 		foreach ( self::categories() as $c ) {
@@ -62,13 +62,13 @@ final class ExpenseRepository {
 			}
 		}
 		if ( ! $category ) {
-			return new \WP_Error( 'marginly_category', __( 'Choose a category.', 'marginly-profit-analytics' ) );
+			return new \WP_Error( 'labhly_category', __( 'Choose a category.', 'labhly-profit-ledger' ) );
 		}
 		$order_id = null;
 		if ( 'order' === $scope ) {
 			$order = wc_get_order( absint( $in['order_id'] ?? 0 ) );
 			if ( ! $order || $order instanceof \WC_Order_Refund ) {
-				return new \WP_Error( 'marginly_order', __( 'Order not found.', 'marginly-profit-analytics' ) );
+				return new \WP_Error( 'labhly_order', __( 'Order not found.', 'labhly-profit-ledger' ) );
 			}
 			$order_id = $order->get_id();
 			$cur      = $order->get_currency();
@@ -76,8 +76,8 @@ final class ExpenseRepository {
 		$confirmed = ! empty( $in['confirmed'] ) ? 1 : 0;
 		if ( 'business' === $scope && (int) $category['overlaps_order_level'] && self::order_level_tracking_active() && ! $confirmed ) {
 			return new \WP_Error(
-				'marginly_expense_overlap',
-				__( 'Order-level shipping costs or gateway fees are already being tracked. Tick "Not already counted in order-level costs" if this expense is genuinely separate, otherwise it would be counted twice.', 'marginly-profit-analytics' )
+				'labhly_expense_overlap',
+				__( 'Order-level shipping costs or gateway fees are already being tracked. Tick "Not already counted in order-level costs" if this expense is genuinely separate, otherwise it would be counted twice.', 'labhly-profit-ledger' )
 			);
 		}
 		$now = gmdate( 'Y-m-d H:i:s' );

@@ -5,10 +5,10 @@
  * Uses bcmath when available; otherwise falls back to 64-bit integer micro-units
  * with overflow detection. Floats are never used for arithmetic.
  *
- * @package Marginly
+ * @package Labhly
  */
 
-namespace Marginly\Finance;
+namespace Labhly\Finance;
 
 defined( 'ABSPATH' ) || exit;
 

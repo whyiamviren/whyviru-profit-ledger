@@ -8,20 +8,20 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', __DIR__ . '/' ); // CLI run: lets the plugin's direct-access guard pass.
 }
-if ( ! defined( 'MARGINLY_TESTS' ) ) {
-	define( 'MARGINLY_TESTS', true );
+if ( ! defined( 'LABHLY_TESTS' ) ) {
+	define( 'LABHLY_TESTS', true );
 }
-$marginly_base = file_exists( dirname( __DIR__ ) . '/src/Finance/Decimal.php' ) ? dirname( __DIR__ ) // Repository layout.
-	: ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/marginly-profit-analytics' : __DIR__ . '/../../marginly-profit-analytics' );
-if ( ! class_exists( 'Marginly\\Finance\\Calculator' ) ) {
-	require_once $marginly_base . '/src/Finance/Decimal.php';
-	require_once $marginly_base . '/src/Finance/Calculator.php';
+$labhly_base = file_exists( dirname( __DIR__ ) . '/src/Finance/Decimal.php' ) ? dirname( __DIR__ ) // Repository layout.
+	: ( defined( 'WP_PLUGIN_DIR' ) ? WP_PLUGIN_DIR . '/labhly-profit-ledger' : __DIR__ . '/../../labhly-profit-ledger' );
+if ( ! class_exists( 'Labhly\\Finance\\Calculator' ) ) {
+	require_once $labhly_base . '/src/Finance/Decimal.php';
+	require_once $labhly_base . '/src/Finance/Calculator.php';
 }
 
-use Marginly\Finance\Decimal;
-use Marginly\Finance\Calculator;
+use Labhly\Finance\Decimal;
+use Labhly\Finance\Calculator;
 
-function marginly_run_finance_tests( ?bool $force_bc = null ): array {
+function labhly_run_finance_tests( ?bool $force_bc = null ): array {
 	Decimal::$use_bc = $force_bc;
 	$results = array();
 	$check   = function ( string $name, $actual, $expected ) use ( &$results ) {
@@ -123,7 +123,7 @@ function marginly_run_finance_tests( ?bool $force_bc = null ): array {
 
 if ( PHP_SAPI === 'cli' && realpath( $_SERVER['SCRIPT_FILENAME'] ?? '' ) === __FILE__ ) {
 	$force   = in_array( '--int', $argv, true ) ? false : null;
-	$results = marginly_run_finance_tests( $force );
+	$results = labhly_run_finance_tests( $force );
 	$fail    = 0;
 	foreach ( $results as $r ) {
 		echo ( $r[1] ? 'PASS ' : 'FAIL ' ) . $r[0] . ( $r[1] ? '' : "  got {$r[2]} expected {$r[3]}" ) . PHP_EOL;

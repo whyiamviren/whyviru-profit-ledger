@@ -1,9 +1,9 @@
 <?php
-/* In the repository this file lives in dev/local-site/. To use it, copy it with the tests/ folder into <wordpress-root>/marginly-dev/. */
+/* In the repository this file lives in dev/local-site/. To use it, copy it with the tests/ folder into <wordpress-root>/labhly-dev/. */
 /**
  * Local developer helper (LOCALHOST ONLY, delete after use).
  * ?do=install&slug=plugin-check  – install + activate a WordPress.org plugin
- * ?do=tests                        – run Marginly integration + engine tests (JSON)
+ * ?do=tests                        – run Labhly integration + engine tests (JSON)
  * ?do=hpos                         – migrate orders to HPOS, switch storage, rebuild, compare totals
  * ?do=state                        – order storage + counts
  */
@@ -40,11 +40,11 @@ try {
 			break;
 
 		case 'tests':
-			define( 'MARGINLY_TESTS', true );
+			define( 'LABHLY_TESTS', true );
 			require_once __DIR__ . '/tests/run-finance-tests.php';
 			require_once __DIR__ . '/tests/integration-tests.php';
-			$unit  = marginly_run_finance_tests();
-			$integ = marginly_integration_tests();
+			$unit  = labhly_run_finance_tests();
+			$integ = labhly_integration_tests();
 			$fail  = array_values( array_filter( array_merge( $unit, $integ ), static fn( $r ) => ! $r[1] ) );
 			echo wp_json_encode(
 				array(
@@ -58,7 +58,7 @@ try {
 			break;
 
 		case 'hpos':
-			$before = \Marginly\Reports\ReportService::summary( '2026-01-01', '2026-12-31', 'INR', array( 'refund_mode' => 'refund' ) );
+			$before = \Labhly\Reports\ReportService::summary( '2026-01-01', '2026-12-31', 'INR', array( 'refund_mode' => 'refund' ) );
 			$sync   = wc_get_container()->get( \Automattic\WooCommerce\Internal\DataStores\Orders\DataSynchronizer::class );
 			if ( ! $sync->check_orders_table_exists() ) {
 				$sync->create_database_tables();
@@ -79,13 +79,13 @@ try {
 			break;
 
 		case 'rebuild':
-			\Marginly\Jobs\Jobs::start( true, 100 );
+			\Labhly\Jobs\Jobs::start( true, 100 );
 			$g = 0;
-			while ( \Marginly\Jobs\Jobs::run_batch() && $g++ < 60 ) {
+			while ( \Labhly\Jobs\Jobs::run_batch() && $g++ < 60 ) {
 				// continue.
 			}
-			$after = \Marginly\Reports\ReportService::summary( '2026-01-01', '2026-12-31', 'INR', array( 'refund_mode' => 'refund' ) );
-			echo wp_json_encode( array( 'state' => \Marginly\Jobs\Jobs::state(), 'hpos' => \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled(), 'after' => array( (string) $after['net_revenue'], (string) $after['contribution_profit'], $after['orders'] ) ) );
+			$after = \Labhly\Reports\ReportService::summary( '2026-01-01', '2026-12-31', 'INR', array( 'refund_mode' => 'refund' ) );
+			echo wp_json_encode( array( 'state' => \Labhly\Jobs\Jobs::state(), 'hpos' => \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled(), 'after' => array( (string) $after['net_revenue'], (string) $after['contribution_profit'], $after['orders'] ) ) );
 			break;
 
 		case 'migrate_rename':
@@ -100,18 +100,18 @@ try {
 			$done = array();
 			foreach ( array( 'order_snapshots', 'order_item_snapshots', 'refund_snapshots', 'cost_history', 'expenses', 'expense_categories', 'audit_log' ) as $t ) {
 				$old = $wpdb->prefix . $from . '_' . $t;
-				$new = $wpdb->prefix . 'marginly_' . $t;
+				$new = $wpdb->prefix . 'labhly_' . $t;
 				if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old ) ) && ! $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new ) ) ) {
 					$wpdb->query( "RENAME TABLE `{$old}` TO `{$new}`" );
 					$done[] = $t;
 				}
 			}
 			$like = $wpdb->esc_like( $from . '_' ) . '%';
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_name = REPLACE(option_name, %s, 'marginly_') WHERE option_name LIKE %s", $from . '_', $like ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_name = REPLACE(option_name, %s, 'labhly_') WHERE option_name LIKE %s", $from . '_', $like ) );
 			$mlike = $wpdb->esc_like( '_' . $from . '_' ) . '%';
-			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_key = REPLACE(meta_key, %s, '_marginly_') WHERE meta_key LIKE %s", '_' . $from . '_', $mlike ) );
+			$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_key = REPLACE(meta_key, %s, '_labhly_') WHERE meta_key LIKE %s", '_' . $from . '_', $mlike ) );
 			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'wc_orders_meta' ) ) ) {
-				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wc_orders_meta SET meta_key = REPLACE(meta_key, %s, '_marginly_') WHERE meta_key LIKE %s", '_' . $from . '_', $mlike ) );
+				$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}wc_orders_meta SET meta_key = REPLACE(meta_key, %s, '_labhly_') WHERE meta_key LIKE %s", '_' . $from . '_', $mlike ) );
 			}
 			foreach ( wp_roles()->role_objects as $role ) {
 				foreach ( array( 'view_reports', 'export_reports', 'manage_costs', 'manage_expenses', 'manage_settings' ) as $c ) {
@@ -119,7 +119,7 @@ try {
 				}
 			}
 			as_unschedule_all_actions( '', array(), $from );
-			$r = activate_plugin( 'marginly-profit-analytics/marginly-profit-analytics.php' );
+			$r = activate_plugin( 'labhly-profit-ledger/labhly-profit-ledger.php' );
 			echo wp_json_encode( array( 'ok' => ! is_wp_error( $r ), 'tables' => $done, 'err' => is_wp_error( $r ) ? $r->get_error_message() : '' ) );
 			break;
 
@@ -136,9 +136,9 @@ try {
 				array(
 					'hpos'      => \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled(),
 					'sync'      => get_option( 'woocommerce_custom_orders_table_data_sync_enabled' ),
-					'snapshots' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}marginly_order_snapshots" ),
-					'last'      => $wpdb->get_results( "SELECT order_id, status, created_via, report_date_local, cost_completeness, synced_at_gmt FROM {$wpdb->prefix}marginly_order_snapshots ORDER BY order_id DESC LIMIT 3", ARRAY_A ),
-					'pending'   => count( as_get_scheduled_actions( array( 'group' => 'marginly', 'status' => ActionScheduler_Store::STATUS_PENDING ), 'ids' ) ),
+					'snapshots' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}labhly_order_snapshots" ),
+					'last'      => $wpdb->get_results( "SELECT order_id, status, created_via, report_date_local, cost_completeness, synced_at_gmt FROM {$wpdb->prefix}labhly_order_snapshots ORDER BY order_id DESC LIMIT 3", ARRAY_A ),
+					'pending'   => count( as_get_scheduled_actions( array( 'group' => 'labhly', 'status' => ActionScheduler_Store::STATUS_PENDING ), 'ids' ) ),
 				)
 			);
 			break;
