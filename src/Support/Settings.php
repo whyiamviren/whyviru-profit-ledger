@@ -1,14 +1,14 @@
 <?php
 /**
- * Settings (option wvpl_settings, autoload off).
+ * Settings (option marginly_settings, autoload off).
  *
  * Gateway fee and shipping cost rules are stored here in this build; snapshots copy
  * the applied rule values, so editing a rule never changes historical orders.
  *
- * @package WhyviruProfitLedger
+ * @package Marginly
  */
 
-namespace WhyviruProfitLedger\Support;
+namespace Marginly\Support;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,7 +27,7 @@ final class Settings {
 	}
 
 	public static function all(): array {
-		$s = get_option( 'wvpl_settings', array() );
+		$s = get_option( 'marginly_settings', array() );
 		return wp_parse_args( is_array( $s ) ? $s : array(), self::defaults() );
 	}
 
@@ -39,9 +39,9 @@ final class Settings {
 	public static function update( array $values ): void {
 		$before = self::all();
 		$after  = array_merge( $before, $values );
-		update_option( 'wvpl_settings', $after, false );
+		update_option( 'marginly_settings', $after, false );
 		Audit::log( 'settings_changed', 'settings', 0, $before, $after );
-		update_option( 'wvpl_cache_generation', (int) get_option( 'wvpl_cache_generation', 0 ) + 1, false );
+		update_option( 'marginly_cache_generation', (int) get_option( 'marginly_cache_generation', 0 ) + 1, false );
 	}
 
 	/** Store timezone helpers. */

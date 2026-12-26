@@ -1,10 +1,10 @@
-# AGENTS.md: Whyviru Profit Ledger
+# AGENTS.md: Marginly
 
 Guidance for any contributor working in this repository. Read this first, then `docs/DECISIONS.md`.
 
 ## Current status
 
-- Version **1.0.0**, submitted to the WordPress.org plugin directory on 2026-12-16 (slug `whyviru-profit-ledger`, awaiting review).
+- Version **1.0.0**, submitted to the WordPress.org plugin directory on 2026-12-16 (slug `marginly-profit-analytics`, awaiting review).
 - Name and slug are final (decision D-01 in `docs/DECISIONS.md`): Plugin Check passes with no errors or warnings.
 - Releases go to WordPress.org through `.github/workflows/wporg-deploy.yml` when a version tag is pushed; directory artwork lives in `.wordpress-org/`.
 - Implementation checklist: `docs/ROADMAP.md` § Implementation checklist
@@ -13,26 +13,26 @@ Guidance for any contributor working in this repository. Read this first, then `
 
 | Item | Value |
 |---|---|
-| Plugin display name | Whyviru Profit Ledger for WooCommerce |
-| Slug / folder / text domain | `whyviru-profit-ledger` |
-| PHP namespace | `Whyviru Profit Ledger` |
-| Function / option / meta / hook prefix | `wvpl_` (meta keys: `_wvpl_`) |
-| DB table prefix | `{$wpdb->prefix}wvpl_` |
-| REST namespace | `whyviru-profit-ledger/v1` |
-| Capability prefix | `wvpl_` |
-| JS global / script handles | `wvpl-*` |
-| Action Scheduler group | `wvpl` |
+| Plugin display name | Marginly – Profit Analytics for WooCommerce |
+| Slug / folder / text domain | `marginly-profit-analytics` |
+| PHP namespace | `Marginly` |
+| Function / option / meta / hook prefix | `marginly_` (meta keys: `_marginly_`) |
+| DB table prefix | `{$wpdb->prefix}marginly_` |
+| REST namespace | `marginly-profit-analytics/v1` |
+| Capability prefix | `marginly_` |
+| JS global / script handles | `marginly-*` |
+| Action Scheduler group | `marginly` |
 
 ## Non-negotiable rules
 
-1. **Financial accuracy first.** All money math goes through `WhyviruProfitLedger\Finance\Money` / `Decimal`. Never use PHP floats for money. Never round until presentation. Rules live in `docs/FINANCIAL-CALCULATIONS.md`: the code must match that document, and any change to a rule changes the document first.
+1. **Financial accuracy first.** All money math goes through `Marginly\Finance\Money` / `Decimal`. Never use PHP floats for money. Never round until presentation. Rules live in `docs/FINANCIAL-CALCULATIONS.md`: the code must match that document, and any change to a rule changes the document first.
 2. **Unknown is not zero.** A missing cost is `null`, carried as "missing", and reported. Only an explicitly entered `0` is a zero cost.
 3. **WooCommerce is the source of truth for orders and products.** Use `wc_get_orders()`, `wc_get_order()`, `wc_get_product()` and CRUD getters. Never query `posts`/`postmeta` or `wc_orders*` tables for orders. Never use WooCommerce Analytics lookup tables (`wc_order_stats`, `wc_order_product_lookup`): they are internal.
 4. **HPOS and legacy storage both supported.** Order meta goes through `$order->get_meta()` / `update_meta_data()` / `save()`.
 5. **No currency mixing.** Every aggregate is keyed by currency. No totals across currencies in the free plugin.
 6. **Historical integrity.** Changing a product cost never changes past order snapshots. Backfills are explicit, logged in the audit table, and flagged `estimated`.
 7. **No work at checkout beyond enqueueing.** Order hooks enqueue a unique Action Scheduler job; snapshots are computed asynchronously.
-8. **Security.** Every REST route has a `permission_callback` checking a `wvpl_*` capability. Every admin form has a nonce. Sanitize on input, validate against schema, escape on output, `$wpdb->prepare()` for every query with variables. CSV string cells are formula-escaped.
+8. **Security.** Every REST route has a `permission_callback` checking a `marginly_*` capability. Every admin form has a nonce. Sanitize on input, validate against schema, escape on output, `$wpdb->prepare()` for every query with variables. CSV string cells are formula-escaped.
 9. **No external calls.** No CDNs, no telemetry, no remote fonts, no license checks. All JS/CSS bundled.
 10. **No locked features.** Nothing in the free plugin is gated, time-limited or license-checked. Extension points for a future Pro add-on are hooks and interfaces only.
 11. **Don't claim tests passed unless they ran.** Report actual command output.
@@ -42,12 +42,12 @@ Guidance for any contributor working in this repository. Read this first, then `
 ## Repository layout (target)
 
 ```
-whyviru-profit-ledger/
-├── whyviru-profit-ledger.php            # bootstrap only: headers, constants, autoloader, Plugin::boot()
-├── uninstall.php              # honours wvpl_remove_data_on_uninstall
+marginly-profit-analytics/
+├── marginly-profit-analytics.php            # bootstrap only: headers, constants, autoloader, Plugin::boot()
+├── uninstall.php              # honours marginly_remove_data_on_uninstall
 ├── readme.txt
 ├── composer.json / package.json / phpcs.xml.dist / phpunit.xml.dist
-├── src/                       # PSR-4: WhyviruProfitLedger\
+├── src/                       # PSR-4: Marginly\
 │   ├── Plugin.php             # service container wiring
 │   ├── Admin/                 # menu pages, asset loading, onboarding
 │   ├── Rest/                  # controllers (one per resource)

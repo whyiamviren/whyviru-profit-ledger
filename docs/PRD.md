@@ -1,4 +1,4 @@
-# Product requirements: Whyviru Profit Ledger (working name, see D-01)
+# Product requirements: Marginly (working name, see D-01)
 
 Version 0.1 · Phase 0 · 2026-12-16
 

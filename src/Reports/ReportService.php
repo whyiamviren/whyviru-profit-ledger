@@ -3,15 +3,15 @@
  * Single query service used by the dashboard, tables and CSV exports
  * (guarantees exported values equal on-screen values).
  *
- * @package WhyviruProfitLedger
+ * @package Marginly
  */
 
-namespace WhyviruProfitLedger\Reports;
+namespace Marginly\Reports;
 
-use WhyviruProfitLedger\Database\Schema;
-use WhyviruProfitLedger\Finance\Calculator;
-use WhyviruProfitLedger\Finance\Decimal;
-use WhyviruProfitLedger\Support\Settings;
+use Marginly\Database\Schema;
+use Marginly\Finance\Calculator;
+use Marginly\Finance\Decimal;
+use Marginly\Support\Settings;
 
 defined( 'ABSPATH' ) || exit;
 

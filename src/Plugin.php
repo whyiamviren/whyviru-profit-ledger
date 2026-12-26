@@ -2,12 +2,12 @@
 /**
  * Bootstrap and service wiring.
  *
- * @package WhyviruProfitLedger
+ * @package Marginly
  */
 
-namespace WhyviruProfitLedger;
+namespace Marginly;
 
-use WhyviruProfitLedger\Database\Schema;
+use Marginly\Database\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -27,11 +27,11 @@ final class Plugin {
 		Security\RestGuard::register();
 
 		// First activation (or re-activation): analyse existing orders in the background.
-		if ( get_option( 'wvpl_needs_import' ) && did_action( 'init' ) === 0 ) {
+		if ( get_option( 'marginly_needs_import' ) && did_action( 'init' ) === 0 ) {
 			add_action(
 				'init',
 				static function () {
-					delete_option( 'wvpl_needs_import' );
+					delete_option( 'marginly_needs_import' );
 					Jobs\Jobs::start( false );
 				},
 				20
@@ -45,12 +45,12 @@ final class Plugin {
 	}
 
 	public static function missing_wc_notice(): void {
-		echo '<div class="notice notice-error"><p>' . esc_html__( 'Whyviru Profit Ledger requires WooCommerce to be installed and active.', 'whyviru-profit-ledger' ) . '</p></div>';
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Marginly requires WooCommerce to be installed and active.', 'marginly-profit-analytics' ) . '</p></div>';
 	}
 
 	public static function deactivate(): void {
 		if ( function_exists( 'as_unschedule_all_actions' ) ) {
-			as_unschedule_all_actions( 'wvpl_reconcile', array(), 'wvpl' );
+			as_unschedule_all_actions( 'marginly_reconcile', array(), 'marginly' );
 		}
 	}
 }

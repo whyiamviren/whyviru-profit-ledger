@@ -88,7 +88,7 @@ cost_completeness     = complete | partial | none
 has_estimated_costs   = any item cost status estimated
 ```
 
-Snapshot immutability: once an item's unit cost is captured (`_wvpl_unit_cost` on the order item, plus the snapshot row), later product cost changes do not alter it. The only paths that change a captured cost are (a) the merchant editing the cost on that order (audited), (b) an explicit historical backfill job (audited, marks `estimated`).
+Snapshot immutability: once an item's unit cost is captured (`_marginly_unit_cost` on the order item, plus the snapshot row), later product cost changes do not alter it. The only paths that change a captured cost are (a) the merchant editing the cost on that order (audited), (b) an explicit historical backfill job (audited, marks `estimated`).
 
 ## 6. Refunds and COGS reversal [D-06]
 
@@ -109,7 +109,7 @@ Constraint: `0 ≤ reversible_qty_i ≤ rqty_i ≤ qty_i`. Values outside this r
 ### 7.1 Payment gateway fees [D-07]
 
 Resolution order:
-1. Actual fee entered by the merchant on the order (meta `_wvpl_gateway_fee_actual`) → `fee_source = actual`.
+1. Actual fee entered by the merchant on the order (meta `_marginly_gateway_fee_actual`) → `fee_source = actual`.
 2. Otherwise the gateway rule matching `order.payment_method` (and optional currency) at order time: `fee = fixed + rate × base`, where `base` is the order total **including tax** by default (processors charge on the amount captured); configurable per rule to "ex-tax". → `fee_source = estimated`.
 3. Otherwise `fee = 0`, `fee_source = none` (not "missing": a store may have no fee for e.g. COD). Diagnostics list gateways with orders but no rule.
 
@@ -123,7 +123,7 @@ Refunded fees: `fee_refunded = 0` unless the rule says the gateway returns fees:
 
 Shipping income and shipping cost are independent. Never `cost = income`.
 
-1. Actual cost entered on order (meta `_wvpl_shipping_cost_actual`) → `actual`.
+1. Actual cost entered on order (meta `_marginly_shipping_cost_actual`) → `actual`.
 2. Otherwise matching shipping-cost rule (by shipping method id/instance, zone, optional weight band): `fixed + per_item × Σqty + rate × net_product_sales_at_order` → `estimated`.
 3. Otherwise `none` and counted in diagnostics ("orders with shipping but no shipping cost").
 

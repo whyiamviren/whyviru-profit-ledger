@@ -3,10 +3,10 @@
  * Central, WordPress-free profit calculation engine.
  * Implements docs/FINANCIAL-CALCULATIONS.md §4–§11.
  *
- * @package WhyviruProfitLedger
+ * @package Marginly
  */
 
-namespace WhyviruProfitLedger\Finance;
+namespace Marginly\Finance;
 
 defined( 'ABSPATH' ) || exit;
 
